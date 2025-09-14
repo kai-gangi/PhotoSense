@@ -33,9 +33,34 @@
 		3F24FDAC2E75F6B8004513C9 /* PhotoSenseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoSenseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3FDE19D22E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Models/PhotoMetadata/PhotoMetadata.xcdatamodeld,
+				"Models/PhotoMetadata/PhotoMetadata+CoreDataClass.swift",
+				"Models/PhotoMetadata/PhotoMetadata+CoreDataProperties.swift",
+			);
+			target = 3F24FDA12E75F6B8004513C9 /* PhotoSenseTests */;
+		};
+		3FDE19D32E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Models/PhotoMetadata/PhotoMetadata.xcdatamodeld,
+				"Models/PhotoMetadata/PhotoMetadata+CoreDataClass.swift",
+				"Models/PhotoMetadata/PhotoMetadata+CoreDataProperties.swift",
+			);
+			target = 3F24FDAB2E75F6B8004513C9 /* PhotoSenseUITests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3F24FD972E75F6B6004513C9 /* PhotoSense */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3FDE19D22E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseTests" target */,
+				3FDE19D32E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseUITests" target */,
+			);
 			path = PhotoSense;
 			sourceTree = "<group>";
 		};
