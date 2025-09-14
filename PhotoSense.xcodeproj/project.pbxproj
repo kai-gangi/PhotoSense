@@ -1,0 +1,593 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3F24FDDD2E75F917004513C9 /* SwiftAnthropic in Frameworks */ = {isa = PBXBuildFile; productRef = 3F24FDDC2E75F917004513C9 /* SwiftAnthropic */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3F24FDA32E75F6B8004513C9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3F24FD8D2E75F6B6004513C9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3F24FD942E75F6B6004513C9;
+			remoteInfo = PhotoSense;
+		};
+		3F24FDAD2E75F6B8004513C9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3F24FD8D2E75F6B6004513C9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3F24FD942E75F6B6004513C9;
+			remoteInfo = PhotoSense;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		3F24FD952E75F6B6004513C9 /* PhotoSense.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotoSense.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F24FDA22E75F6B8004513C9 /* PhotoSenseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoSenseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F24FDAC2E75F6B8004513C9 /* PhotoSenseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoSenseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		3F24FD972E75F6B6004513C9 /* PhotoSense */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PhotoSense;
+			sourceTree = "<group>";
+		};
+		3F24FDA52E75F6B8004513C9 /* PhotoSenseTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PhotoSenseTests;
+			sourceTree = "<group>";
+		};
+		3F24FDAF2E75F6B8004513C9 /* PhotoSenseUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PhotoSenseUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3F24FD922E75F6B6004513C9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3F24FDDD2E75F917004513C9 /* SwiftAnthropic in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3F24FD9F2E75F6B8004513C9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3F24FDA92E75F6B8004513C9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3F24FD8C2E75F6B6004513C9 = {
+			isa = PBXGroup;
+			children = (
+				3F24FD972E75F6B6004513C9 /* PhotoSense */,
+				3F24FDA52E75F6B8004513C9 /* PhotoSenseTests */,
+				3F24FDAF2E75F6B8004513C9 /* PhotoSenseUITests */,
+				3F24FD962E75F6B6004513C9 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3F24FD962E75F6B6004513C9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3F24FD952E75F6B6004513C9 /* PhotoSense.app */,
+				3F24FDA22E75F6B8004513C9 /* PhotoSenseTests.xctest */,
+				3F24FDAC2E75F6B8004513C9 /* PhotoSenseUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3F24FD942E75F6B6004513C9 /* PhotoSense */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F24FDB62E75F6B8004513C9 /* Build configuration list for PBXNativeTarget "PhotoSense" */;
+			buildPhases = (
+				3F24FD912E75F6B6004513C9 /* Sources */,
+				3F24FD922E75F6B6004513C9 /* Frameworks */,
+				3F24FD932E75F6B6004513C9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				3F24FD972E75F6B6004513C9 /* PhotoSense */,
+			);
+			name = PhotoSense;
+			packageProductDependencies = (
+				3F24FDDC2E75F917004513C9 /* SwiftAnthropic */,
+			);
+			productName = PhotoSense;
+			productReference = 3F24FD952E75F6B6004513C9 /* PhotoSense.app */;
+			productType = "com.apple.product-type.application";
+		};
+		3F24FDA12E75F6B8004513C9 /* PhotoSenseTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F24FDB92E75F6B8004513C9 /* Build configuration list for PBXNativeTarget "PhotoSenseTests" */;
+			buildPhases = (
+				3F24FD9E2E75F6B8004513C9 /* Sources */,
+				3F24FD9F2E75F6B8004513C9 /* Frameworks */,
+				3F24FDA02E75F6B8004513C9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3F24FDA42E75F6B8004513C9 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3F24FDA52E75F6B8004513C9 /* PhotoSenseTests */,
+			);
+			name = PhotoSenseTests;
+			packageProductDependencies = (
+			);
+			productName = PhotoSenseTests;
+			productReference = 3F24FDA22E75F6B8004513C9 /* PhotoSenseTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		3F24FDAB2E75F6B8004513C9 /* PhotoSenseUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F24FDBC2E75F6B8004513C9 /* Build configuration list for PBXNativeTarget "PhotoSenseUITests" */;
+			buildPhases = (
+				3F24FDA82E75F6B8004513C9 /* Sources */,
+				3F24FDA92E75F6B8004513C9 /* Frameworks */,
+				3F24FDAA2E75F6B8004513C9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3F24FDAE2E75F6B8004513C9 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3F24FDAF2E75F6B8004513C9 /* PhotoSenseUITests */,
+			);
+			name = PhotoSenseUITests;
+			packageProductDependencies = (
+			);
+			productName = PhotoSenseUITests;
+			productReference = 3F24FDAC2E75F6B8004513C9 /* PhotoSenseUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3F24FD8D2E75F6B6004513C9 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					3F24FD942E75F6B6004513C9 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					3F24FDA12E75F6B8004513C9 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 3F24FD942E75F6B6004513C9;
+					};
+					3F24FDAB2E75F6B8004513C9 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 3F24FD942E75F6B6004513C9;
+					};
+				};
+			};
+			buildConfigurationList = 3F24FD902E75F6B6004513C9 /* Build configuration list for PBXProject "PhotoSense" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 3F24FD8C2E75F6B6004513C9;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3F24FDCF2E75F7D3004513C9 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3F24FD962E75F6B6004513C9 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3F24FD942E75F6B6004513C9 /* PhotoSense */,
+				3F24FDA12E75F6B8004513C9 /* PhotoSenseTests */,
+				3F24FDAB2E75F6B8004513C9 /* PhotoSenseUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3F24FD932E75F6B6004513C9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3F24FDA02E75F6B8004513C9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3F24FDAA2E75F6B8004513C9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3F24FD912E75F6B6004513C9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3F24FD9E2E75F6B8004513C9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3F24FDA82E75F6B8004513C9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3F24FDA42E75F6B8004513C9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3F24FD942E75F6B6004513C9 /* PhotoSense */;
+			targetProxy = 3F24FDA32E75F6B8004513C9 /* PBXContainerItemProxy */;
+		};
+		3F24FDAE2E75F6B8004513C9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3F24FD942E75F6B6004513C9 /* PhotoSense */;
+			targetProxy = 3F24FDAD2E75F6B8004513C9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3F24FDB42E75F6B8004513C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		3F24FDB52E75F6B8004513C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		3F24FDB72E75F6B8004513C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.KaiGangi.PhotoSense;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3F24FDB82E75F6B8004513C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.KaiGangi.PhotoSense;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3F24FDBA2E75F6B8004513C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.KaiGangi.PhotoSenseTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PhotoSense.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PhotoSense";
+			};
+			name = Debug;
+		};
+		3F24FDBB2E75F6B8004513C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.KaiGangi.PhotoSenseTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PhotoSense.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PhotoSense";
+			};
+			name = Release;
+		};
+		3F24FDBD2E75F6B8004513C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.KaiGangi.PhotoSenseUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PhotoSense;
+			};
+			name = Debug;
+		};
+		3F24FDBE2E75F6B8004513C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XT3VU878L6;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.KaiGangi.PhotoSenseUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PhotoSense;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3F24FD902E75F6B6004513C9 /* Build configuration list for PBXProject "PhotoSense" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F24FDB42E75F6B8004513C9 /* Debug */,
+				3F24FDB52E75F6B8004513C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3F24FDB62E75F6B8004513C9 /* Build configuration list for PBXNativeTarget "PhotoSense" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F24FDB72E75F6B8004513C9 /* Debug */,
+				3F24FDB82E75F6B8004513C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3F24FDB92E75F6B8004513C9 /* Build configuration list for PBXNativeTarget "PhotoSenseTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F24FDBA2E75F6B8004513C9 /* Debug */,
+				3F24FDBB2E75F6B8004513C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3F24FDBC2E75F6B8004513C9 /* Build configuration list for PBXNativeTarget "PhotoSenseUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F24FDBD2E75F6B8004513C9 /* Debug */,
+				3F24FDBE2E75F6B8004513C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3F24FDCF2E75F7D3004513C9 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jamesrochabrun/SwiftAnthropic";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3F24FDDC2E75F917004513C9 /* SwiftAnthropic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F24FDCF2E75F7D3004513C9 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */;
+			productName = SwiftAnthropic;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3F24FD8D2E75F6B6004513C9 /* Project object */;
+}
