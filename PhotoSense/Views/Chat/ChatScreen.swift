@@ -13,6 +13,8 @@ struct ChatScreen: View {
     
     var body: some View {
         VStack {
+            // Import photos at launch, after viewModel is installed
+
             ScrollView {
                 ForEach(viewModel.messages) { msg in
                     HStack {
@@ -24,11 +26,19 @@ struct ChatScreen: View {
                                 .cornerRadius(12)
                                 .padding(.horizontal)
                         } else {
-                            Text(msg.content)
-                                .padding()
-                                .background(Color.gray.opacity(0.2))
-                                .cornerRadius(12)
-                                .padding(.horizontal)
+                            VStack(alignment: .leading) {
+                                Text(msg.content)
+                                    .padding()
+                                    .background(Color.gray.opacity(0.2))
+                                    .cornerRadius(12)
+                                    .padding(.horizontal)
+                                if let imageId = msg.imageIdentifier {
+                                    PhotoThumbnailView(localIdentifier: imageId)
+                                        .frame(width: 120, height: 120)
+                                        .cornerRadius(8)
+                                        .padding(.horizontal)
+                                }
+                            }
                             Spacer()
                         }
                     }
@@ -39,14 +49,18 @@ struct ChatScreen: View {
                 TextField("Type a message", text: $inputText)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                 Button("Send") {
+                    let textToSend = inputText
+                    inputText = "" // Clear immediately
                     Task {
-                        await viewModel.sendMessage(inputText)
-                        inputText = ""
+                        await viewModel.sendMessage(textToSend)
                     }
                 }
                 .padding(.horizontal)
             }
             .padding()
         }
+                    .onAppear {
+                viewModel.importPhotosToCoreData()
+            }
     }
 }

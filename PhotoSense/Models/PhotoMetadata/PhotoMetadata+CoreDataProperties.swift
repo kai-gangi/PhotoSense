@@ -18,8 +18,8 @@ extension PhotoMetadata {
 
     @NSManaged public var id: String?
     @NSManaged public var tags: NSObject?
-    @NSManaged public var date: Date?
-    @NSManaged public var location: NSObject?
+    @NSManaged public var date: String?
+    @NSManaged public var location: String?
     @NSManaged public var fileType: String?
     @NSManaged public var title: String?
     @NSManaged public var text: String?
