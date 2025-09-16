@@ -11,11 +11,11 @@ struct ChatMessage: Identifiable {
     let id = UUID()
     let role: String
     let content: String
-    let imageIdentifier: String?
+    let imageIdentifiers: [String]?
 
-    init(role: String, content: String, imageIdentifier: String? = nil) {
+    init(role: String, content: String, imageIdentifiers: [String]? = nil) {
         self.role = role
         self.content = content
-        self.imageIdentifier = imageIdentifier
+        self.imageIdentifiers = imageIdentifiers
     }
 }

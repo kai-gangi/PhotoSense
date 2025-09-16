@@ -26,17 +26,24 @@ struct ChatScreen: View {
                                 .cornerRadius(12)
                                 .padding(.horizontal)
                         } else {
-                            VStack(alignment: .leading) {
-                                Text(msg.content)
-                                    .padding()
-                                    .background(Color.gray.opacity(0.2))
-                                    .cornerRadius(12)
-                                    .padding(.horizontal)
-                                if let imageId = msg.imageIdentifier {
-                                    PhotoThumbnailView(localIdentifier: imageId)
-                                        .frame(width: 120, height: 120)
-                                        .cornerRadius(8)
+                            VStack(alignment: .center) {
+                                if !msg.content.isEmpty {
+                                    Text(msg.content)
+                                        .padding()
+                                        .background(Color.gray.opacity(0.2))
+                                        .cornerRadius(12)
                                         .padding(.horizontal)
+                                }
+                                if let imageIds = msg.imageIdentifiers {
+                                    ScrollView(.horizontal, showsIndicators: false) {
+                                        HStack(spacing: 16) {
+                                            ForEach(imageIds, id: \ .self) { imageId in
+                                                PhotoThumbnailView(localIdentifier: imageId)
+                                                    .frame(width: 140, height: 140)
+                                            }
+                                        }
+                                        .padding(.vertical, 8)
+                                    }
                                 }
                             }
                             Spacer()

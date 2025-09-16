@@ -12,7 +12,7 @@ enum ToolDefinitions {
     static let all: [MessageParameter.Tool] = [
         MessageParameter.Tool(
             name: "count_photos",
-            description: "Return the number of photos in the library",
+            description: "Return the number of photos in the user's photo library.",
             inputSchema: MessageParameter.Tool.JSONSchema(
                 type: .object,
                 properties: nil
@@ -20,14 +20,12 @@ enum ToolDefinitions {
         )
             ,
             MessageParameter.Tool(
-                name: "search_photos_by_characteristics",
-                description: "Search for photos by tags, date, and location.\n- 'tags': List of keywords or phrases describing the photo (e.g. ['beach', 'family']).\n- 'date': Year (e.g. '2012'), month/year (e.g. '2012-06'), or full date (YYYY-MM-DD).\n- 'location': City name, country, or GPS coordinates (e.g. 'Paris', '40.7128,-74.0060').\nReturn the number of matching photos.",
+                name: "search_photos_by_year",
+                description: "Search for photos by year.",
                 inputSchema: MessageParameter.Tool.JSONSchema(
                     type: .object,
                     properties: [
-                        "tags": .init(type: .array, description: "List of keywords or phrases describing the photo (e.g. ['beach', 'family'])", items: .init(type: .string),),
-                        "date": .init(type: .string, description: "Year (e.g. '2012'), month/year (e.g. '2012-06'), or full date (YYYY-MM-DD)"),
-                        "location": .init(type: .string, description: "City name, country, or GPS coordinates (e.g. 'Paris', '40.7128,-74.0060')")
+                        "date": .init(type: .string, description: "The year, e.g. 2025"),
                     ]
                 )
             )

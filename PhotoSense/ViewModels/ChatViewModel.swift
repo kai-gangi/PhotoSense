@@ -63,11 +63,11 @@ class ChatViewModel: ObservableObject {
     
     func sendMessage(_ text: String) async {
         messages.append(ChatMessage(role: "user", content: text))
-        
+
         let anthropicMessages = messages.map { msg in
             MessageParameter.Message(role: msg.role == "user" ? .user : .assistant, content: .text(msg.content))
         }
-        
+
         do {
             let parameters = MessageParameter(
                 model: .claude35Sonnet,
@@ -75,61 +75,45 @@ class ChatViewModel: ObservableObject {
                 maxTokens: 512,
                 tools: ToolDefinitions.all
             )
-            
+
             let response = try await service.createMessage(parameters)
-            
+
             for content in response.content {
                 switch content {
-                case .text(let replyText):
-                    messages.append(ChatMessage(role: "assistant", content: replyText))
-                    
                 case .toolUse(let toolUse):
+                    print("Tool use received: \(toolUse.name), input: \(toolUse.input)")
                     if toolUse.name == "count_photos" {
                         let count = countPhotos()
-                        let reply = "You have \(count) photosw in your library"
+                        let reply = "You have \(count) photos in your library"
                         messages.append(ChatMessage(role: "assistant", content: reply))
-                        } else if toolUse.name == "search_photos_by_characteristics" {
-                                // Parse toolUse.input for tags, date, location
-                                if let input = toolUse.input as? [String: Any] {
-                                    let tags = input["tags"] as? [String]
-                                    var date: Date? = nil
-                                    var debugDateMsg = "No date provided."
-                                    if let dateString = input["date"] as? String {
-                                        let formatter = ISO8601DateFormatter()
-                                        date = formatter.date(from: dateString)
-                                        if date != nil {
-                                            debugDateMsg = "Parsed date: \(date!)"
-                                        } else if let yearInt = Int(dateString), dateString.count == 4 {
-                                            date = Calendar.current.date(from: DateComponents(year: yearInt, month: 1, day: 1))
-                                            debugDateMsg = date != nil ? "Parsed year: \(yearInt) as date: \(date!)" : "Failed to parse year from: \(dateString)"
-                                        } else {
-                                            debugDateMsg = "Failed to parse date from: \(dateString)"
-                                        }
-                                    } else if let userText = messages.last(where: { $0.role == "user" })?.content {
-                                        // Fallback: extract year from user's raw text
-                                        if let yearMatch = userText.range(of: "\\b(19|20)\\d{2}\\b", options: .regularExpression) {
-                                            let yearString = String(userText[yearMatch])
-                                            if let yearInt = Int(yearString) {
-                                                date = Calendar.current.date(from: DateComponents(year: yearInt, month: 1, day: 1))
-                                                debugDateMsg = "Extracted year from user text: \(yearInt) as date: \(date!)"
-                                            } else {
-                                                debugDateMsg = "Failed to parse year from user text: \(yearString)"
-                                            }
-                                        } else {
-                                            debugDateMsg = "No year found in user text: \(userText)"
-                                        }
-                                    }
-                                    messages.append(ChatMessage(role: "assistant", content: debugDateMsg))
-                                    let location = input["location"] as? String
-                                    handlePhotoSearchRequest(tags: tags, date: date, location: location)
-                                }
+                    } else if toolUse.name == "search_photos_by_year" {
+                        if let input = toolUse.input as? [String: Any], let dateValue = input["date"] {
+                            var yearInt: Int? = nil
+                            if let yearString = dateValue as? String {
+                                yearInt = Int(yearString)
+                            } else if let dynamicString = dateValue as? SwiftAnthropic.MessageResponse.Content.DynamicContent,
+                                      case let .string(yearStr) = dynamicString {
+                                yearInt = Int(yearStr)
+                            }
+                            if let year = yearInt {
+                                handlePhotoSearchByYear(year: year)
+                            } else {
+                                print("Error: Could not parse year from tool input: \(toolUse.input)")
+                                messages.append(ChatMessage(role: "assistant", content: "Could not parse year from your request."))
+                            }
+                        } else {
+                            print("Error: Could not parse year from tool input: \(toolUse.input)")
+                            messages.append(ChatMessage(role: "assistant", content: "Could not parse year from your request."))
+                        }
                     }
-                    
+                case .text(let replyText):
+                    messages.append(ChatMessage(role: "assistant", content: replyText))
                 default:
                     break
                 }
             }
         } catch {
+            print("API error: \(error)")
             messages.append(ChatMessage(role: "assistant", content: "Error: \(error.localizedDescription)"))
         }
     }
@@ -145,17 +129,26 @@ class ChatViewModel: ObservableObject {
         return PersistenceController.shared.fetchPhotos(tags: tags, date: date, location: location)
     }
 
-    /// Example: Call this from chat logic when user requests photos by characteristics
-    func handlePhotoSearchRequest(tags: [String]? = nil, date: Date? = nil, location: String? = nil) {
-        let results = fetchPhotosByCharacteristics(tags: tags, date: date, location: location)
-        if results.isEmpty {
-            messages.append(ChatMessage(role: "assistant", content: "No photos found matching your criteria."))
+    /// Handle photo search by year and display results as a single centered row
+    func handlePhotoSearchByYear(year: Int) {
+        let calendar = Calendar.current
+        let startOfYear = calendar.date(from: DateComponents(year: year, month: 1, day: 1))!
+        let endOfYear = calendar.date(from: DateComponents(year: year + 1, month: 1, day: 1))!
+        let results = PersistenceController.shared.fetchPhotos(date: startOfYear)
+        let filtered = results.filter { photo in
+            if let dateString = photo.date, let date = ISO8601DateFormatter().date(from: dateString) {
+                return date >= startOfYear && date < endOfYear
+            }
+            return false
+        }
+        print("Photo search by year \(year): found \(filtered.count) photos.")
+        if filtered.isEmpty {
+            messages.append(ChatMessage(role: "assistant", content: "No photos found from year \(year)."))
         } else {
-            messages.append(ChatMessage(role: "assistant", content: "Found \(results.count) photos matching your criteria:"))
-            for photo in results {
-                if let id = photo.id {
-                    messages.append(ChatMessage(role: "assistant", content: "Photo preview:", imageIdentifier: id))
-                }
+            messages.append(ChatMessage(role: "assistant", content: "Found \(filtered.count) photos from year \(year):"))
+            let ids = filtered.compactMap { $0.id }
+            if !ids.isEmpty {
+                messages.append(ChatMessage(role: "assistant", content: "", imageIdentifiers: ids))
             }
         }
     }
