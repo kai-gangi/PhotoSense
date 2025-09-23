@@ -56,6 +56,8 @@ class ChatViewModel: ObservableObject {
         ChatMessage(role: "assistant", content: "Hello! how can I help?")
     ]
     
+    @Published var streamingMessageIndex: Int? = nil
+    
     private let service = AnthropicServiceFactory.service(
         apiKey: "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",
         betaHeaders: nil
@@ -63,59 +65,53 @@ class ChatViewModel: ObservableObject {
     
     func sendMessage(_ text: String) async {
         messages.append(ChatMessage(role: "user", content: text))
+        
+        // Add placeholder for streaming response
+        messages.append(ChatMessage(role: "assistant", content: ""))
+        streamingMessageIndex = messages.count - 1
 
-        let anthropicMessages = messages.map { msg in
+        let anthropicMessages = messages.dropLast().map { msg in
             MessageParameter.Message(role: msg.role == "user" ? .user : .assistant, content: .text(msg.content))
         }
 
         do {
             let parameters = MessageParameter(
                 model: .claude35Sonnet,
-                messages: anthropicMessages,
+                messages: Array(anthropicMessages),
                 maxTokens: 512,
+                stream: true,
                 tools: ToolDefinitions.all
             )
 
-            let response = try await service.createMessage(parameters)
-
-            for content in response.content {
-                switch content {
-                case .toolUse(let toolUse):
-                    print("Tool use received: \(toolUse.name), input: \(toolUse.input)")
-                    if toolUse.name == "count_photos" {
-                        let count = countPhotos()
-                        let reply = "You have \(count) photos in your library"
-                        messages.append(ChatMessage(role: "assistant", content: reply))
-                    } else if toolUse.name == "search_photos_by_year" {
-                        if let input = toolUse.input as? [String: Any], let dateValue = input["date"] {
-                            var yearInt: Int? = nil
-                            if let yearString = dateValue as? String {
-                                yearInt = Int(yearString)
-                            } else if let dynamicString = dateValue as? SwiftAnthropic.MessageResponse.Content.DynamicContent,
-                                      case let .string(yearStr) = dynamicString {
-                                yearInt = Int(yearStr)
-                            }
-                            if let year = yearInt {
-                                handlePhotoSearchByYear(year: year)
-                            } else {
-                                print("Error: Could not parse year from tool input: \(toolUse.input)")
-                                messages.append(ChatMessage(role: "assistant", content: "Could not parse year from your request."))
-                            }
-                        } else {
-                            print("Error: Could not parse year from tool input: \(toolUse.input)")
-                            messages.append(ChatMessage(role: "assistant", content: "Could not parse year from your request."))
+            let stream = try await service.streamMessage(parameters)
+            
+            var currentContent = ""
+            
+            for try await chunk in stream {
+                switch chunk.type {
+                case "content_block_delta":
+                    if let delta = chunk.delta,
+                       let text = delta.text {
+                        currentContent += text
+                        if let index = streamingMessageIndex {
+                            messages[index] = ChatMessage(role: "assistant", content: currentContent)
                         }
                     }
-                case .text(let replyText):
-                    messages.append(ChatMessage(role: "assistant", content: replyText))
+                case "message_stop":
+                    break
                 default:
                     break
                 }
             }
+            
         } catch {
             print("API error: \(error)")
-            messages.append(ChatMessage(role: "assistant", content: "Error: \(error.localizedDescription)"))
+            if let index = streamingMessageIndex {
+                messages[index] = ChatMessage(role: "assistant", content: "Error: \(error.localizedDescription)")
+            }
         }
+        
+        streamingMessageIndex = nil
     }
     
     private func countPhotos() -> Int {
@@ -150,6 +146,44 @@ class ChatViewModel: ObservableObject {
             if !ids.isEmpty {
                 messages.append(ChatMessage(role: "assistant", content: "", imageIdentifiers: ids))
             }
+        }
+    }
+    
+    @MainActor
+    func deletePhotos(_ photoIds: [String]) async {
+        // Delete photos from camera roll
+        let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: photoIds, options: nil)
+        let assetsToDelete = Array(0..<fetchResult.count).compactMap { fetchResult.object(at: $0) }
+        
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.deleteAssets(assetsToDelete as NSArray)
+            }
+            
+            // Update messages to show photos were deleted but keep the message
+            messages = messages.map { message in
+                guard let imageIds = message.imageIdentifiers else { return message }
+                let filteredIds = imageIds.filter { !photoIds.contains($0) }
+                
+                // If this message had the deleted photos, update it to show deletion
+                if imageIds.count != filteredIds.count {
+                    return ChatMessage(
+                        role: message.role,
+                        content: message.content.isEmpty ? "Photos deleted successfully" : message.content,
+                        imageIdentifiers: nil // Remove all photos from this message
+                    )
+                }
+                
+                return ChatMessage(
+                    role: message.role,
+                    content: message.content,
+                    imageIdentifiers: filteredIds.isEmpty ? nil : filteredIds
+                )
+            }
+        } catch {
+            print("Failed to delete photos: \(error)")
+            // Show error message
+            messages.append(ChatMessage(role: "assistant", content: "Failed to delete photos: \(error.localizedDescription)"))
         }
     }
 }
