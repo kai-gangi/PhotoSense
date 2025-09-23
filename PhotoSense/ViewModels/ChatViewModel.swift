@@ -86,16 +86,42 @@ class ChatViewModel: ObservableObject {
             let stream = try await service.streamMessage(parameters)
             
             var currentContent = ""
+            var currentToolUse: (name: String, id: String, input: String) = ("", "", "")
+            var isCollectingToolInput = false
             
             for try await chunk in stream {
+                print("Chunk type: \(chunk.type)")
+                
                 switch chunk.type {
+                case "content_block_start":
+                    if let contentBlock = chunk.contentBlock, contentBlock.type == "tool_use" {
+                        currentToolUse.name = contentBlock.name ?? ""
+                        currentToolUse.id = contentBlock.id ?? ""
+                        isCollectingToolInput = true
+                        currentToolUse.input = ""
+                        print("Starting tool collection: \(currentToolUse.name)")
+                    }
                 case "content_block_delta":
-                    if let delta = chunk.delta,
-                       let text = delta.text {
-                        currentContent += text
-                        if let index = streamingMessageIndex {
-                            messages[index] = ChatMessage(role: "assistant", content: currentContent)
+                    if let delta = chunk.delta {
+                        if let text = delta.text {
+                            currentContent += text
+                            if let index = streamingMessageIndex {
+                                messages[index] = ChatMessage(role: "assistant", content: currentContent)
+                            }
+                        } else if isCollectingToolInput {
+                            // Try different possible property names for tool input
+                            if let inputJSON = delta.partialJson {
+                                currentToolUse.input += inputJSON
+                            }
                         }
+                    }
+                case "content_block_stop":
+                    if isCollectingToolInput {
+                        print("Tool input collected: \(currentToolUse.input)")
+                        // Parse the complete JSON input and execute tool
+                        await handleToolUse(toolName: currentToolUse.name, inputJSON: currentToolUse.input)
+                        isCollectingToolInput = false
+                        currentToolUse = ("", "", "")
                     }
                 case "message_stop":
                     break
@@ -112,6 +138,50 @@ class ChatViewModel: ObservableObject {
         }
         
         streamingMessageIndex = nil
+    }
+    
+    private func handleToolUse(toolName: String, inputJSON: String) async {
+        print("Tool use: \(toolName) with input: \(inputJSON)")
+        
+        switch toolName {
+        case "count_photos":
+            let count = countPhotos()
+            let reply = "You have \(count) photos in your library"
+            messages.append(ChatMessage(role: "assistant", content: reply))
+            
+        case "search_photos_by_year":
+            // Parse JSON string to extract year
+            if let jsonData = inputJSON.data(using: .utf8),
+               let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
+               let dateValue = json["date"] {
+                
+                var yearInt: Int? = nil
+                
+                if let yearString = dateValue as? String {
+                    yearInt = Int(yearString)
+                } else if let yearNumber = dateValue as? Int {
+                    yearInt = yearNumber
+                }
+                
+                if let year = yearInt {
+                    handlePhotoSearchByYear(year: year)
+                } else {
+                    print("Error: Could not parse year from JSON: \(json)")
+                    messages.append(ChatMessage(role: "assistant", content: "Could not parse year from your request."))
+                }
+            } else {
+                print("Error: Could not parse JSON input: \(inputJSON)")
+                // If JSON parsing fails, try to extract year directly from string
+                if let year = Int(inputJSON.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    handlePhotoSearchByYear(year: year)
+                } else {
+                    messages.append(ChatMessage(role: "assistant", content: "Could not parse your request."))
+                }
+            }
+            
+        default:
+            print("Unknown tool: \(toolName)")
+        }
     }
     
     private func countPhotos() -> Int {
@@ -142,7 +212,7 @@ class ChatViewModel: ObservableObject {
             messages.append(ChatMessage(role: "assistant", content: "No photos found from year \(year)."))
         } else {
             messages.append(ChatMessage(role: "assistant", content: "Found \(filtered.count) photos from year \(year):"))
-            let ids = filtered.compactMap { $0.id }
+            let ids = filtered.compactMap { $0.id }.filter { !$0.isEmpty }
             if !ids.isEmpty {
                 messages.append(ChatMessage(role: "assistant", content: "", imageIdentifiers: ids))
             }
