@@ -141,48 +141,32 @@ class ChatViewModel: ObservableObject {
     }
     
     private func handleToolUse(toolName: String, inputJSON: String) async {
-        print("Tool use: \(toolName) with input: \(inputJSON)")
+    print("Tool use: \(toolName) with input: \(inputJSON)")
+    
+    switch toolName {
+    case "count_photos":
+        let count = countPhotos()
+        let reply = "You have \(count) photos in your library"
+        messages.append(ChatMessage(role: "assistant", content: reply))
         
-        switch toolName {
-        case "count_photos":
-            let count = countPhotos()
-            let reply = "You have \(count) photos in your library"
-            messages.append(ChatMessage(role: "assistant", content: reply))
+    case "search_photos_by_date":
+        // Parse JSON string to extract date range
+        if let jsonData = inputJSON.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
+           let startDateString = json["start_date"] as? String {
             
-        case "search_photos_by_year":
-            // Parse JSON string to extract year
-            if let jsonData = inputJSON.data(using: .utf8),
-               let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
-               let dateValue = json["date"] {
-                
-                var yearInt: Int? = nil
-                
-                if let yearString = dateValue as? String {
-                    yearInt = Int(yearString)
-                } else if let yearNumber = dateValue as? Int {
-                    yearInt = yearNumber
-                }
-                
-                if let year = yearInt {
-                    handlePhotoSearchByYear(year: year)
-                } else {
-                    print("Error: Could not parse year from JSON: \(json)")
-                    messages.append(ChatMessage(role: "assistant", content: "Could not parse year from your request."))
-                }
-            } else {
-                print("Error: Could not parse JSON input: \(inputJSON)")
-                // If JSON parsing fails, try to extract year directly from string
-                if let year = Int(inputJSON.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                    handlePhotoSearchByYear(year: year)
-                } else {
-                    messages.append(ChatMessage(role: "assistant", content: "Could not parse your request."))
-                }
-            }
+            let endDateString = json["end_date"] as? String
+            handlePhotoSearchByDateRange(startDate: startDateString, endDate: endDateString)
             
-        default:
-            print("Unknown tool: \(toolName)")
+        } else {
+            print("Error: Could not parse date range from JSON: \(inputJSON)")
+            messages.append(ChatMessage(role: "assistant", content: "Could not parse date range from your request."))
         }
+        
+    default:
+        print("Unknown tool: \(toolName)")
     }
+}
     
     private func countPhotos() -> Int {
         let fetchOptions = PHFetchOptions()
@@ -195,29 +179,51 @@ class ChatViewModel: ObservableObject {
         return PersistenceController.shared.fetchPhotos(tags: tags, date: date, location: location)
     }
 
-    /// Handle photo search by year and display results as a single centered row
-    func handlePhotoSearchByYear(year: Int) {
-        let calendar = Calendar.current
-        let startOfYear = calendar.date(from: DateComponents(year: year, month: 1, day: 1))!
-        let endOfYear = calendar.date(from: DateComponents(year: year + 1, month: 1, day: 1))!
-        let results = PersistenceController.shared.fetchPhotos(date: startOfYear)
-        let filtered = results.filter { photo in
-            if let dateString = photo.date, let date = ISO8601DateFormatter().date(from: dateString) {
-                return date >= startOfYear && date < endOfYear
-            }
-            return false
+    private func handlePhotoSearchByDateRange(startDate: String, endDate: String?) {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "yyyy-MM-dd"
+    
+    guard let startDateObj = formatter.date(from: startDate) else {
+        messages.append(ChatMessage(role: "assistant", content: "Invalid start date format. Please use YYYY-MM-DD."))
+        return
+    }
+    
+    let endDateObj: Date
+    if let endDateString = endDate, let parsedEndDate = formatter.date(from: endDateString) {
+        endDateObj = parsedEndDate
+    } else {
+        // If no end date provided, search for photos from just that single day
+        endDateObj = Calendar.current.date(byAdding: .day, value: 1, to: startDateObj) ?? startDateObj
+    }
+    
+    // Convert to ISO8601 format for Core Data search
+    let isoFormatter = ISO8601DateFormatter()
+    let startISO = isoFormatter.string(from: startDateObj)
+    let endISO = isoFormatter.string(from: endDateObj)
+    
+    // Fetch photos from Core Data
+    let results = PersistenceController.shared.fetchPhotos(date: startDateObj)
+    let filtered = results.filter { photo in
+        if let dateString = photo.date, let photoDate = isoFormatter.date(from: dateString) {
+            return photoDate >= startDateObj && photoDate < endDateObj
         }
-        print("Photo search by year \(year): found \(filtered.count) photos.")
-        if filtered.isEmpty {
-            messages.append(ChatMessage(role: "assistant", content: "No photos found from year \(year)."))
-        } else {
-            messages.append(ChatMessage(role: "assistant", content: "Found \(filtered.count) photos from year \(year):"))
-            let ids = filtered.compactMap { $0.id }.filter { !$0.isEmpty }
-            if !ids.isEmpty {
-                messages.append(ChatMessage(role: "assistant", content: "", imageIdentifiers: ids))
-            }
+        return false
+    }
+    
+    print("Photo search from \(startDate) to \(endDate ?? startDate): found \(filtered.count) photos.")
+    
+    if filtered.isEmpty {
+        let dateRange = endDate != nil ? "from \(startDate) to \(endDate!)" : "from \(startDate)"
+        messages.append(ChatMessage(role: "assistant", content: "No photos found \(dateRange)."))
+    } else {
+        let dateRange = endDate != nil ? "from \(startDate) to \(endDate!)" : "from \(startDate)"
+        messages.append(ChatMessage(role: "assistant", content: "Found \(filtered.count) photos \(dateRange):"))
+        let ids = filtered.compactMap { $0.id }.filter { !$0.isEmpty }
+        if !ids.isEmpty {
+            messages.append(ChatMessage(role: "assistant", content: "", imageIdentifiers: ids))
         }
     }
+}
     
     @MainActor
     func deletePhotos(_ photoIds: [String]) async {
@@ -254,6 +260,32 @@ class ChatViewModel: ObservableObject {
             print("Failed to delete photos: \(error)")
             // Show error message
             messages.append(ChatMessage(role: "assistant", content: "Failed to delete photos: \(error.localizedDescription)"))
+        }
+    }
+    
+    @MainActor
+    func createAlbum(name: String, photoIds: [String]) async {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        
+        do {
+            let fetchResult = PHAsset.fetchAssets(withLocalIdentifiers: photoIds, options: nil)
+            let assets = Array(0..<fetchResult.count).compactMap { fetchResult.object(at: $0) }
+            
+            guard !assets.isEmpty else {
+                messages.append(ChatMessage(role: "assistant", content: "No valid photos found to add to album."))
+                return
+            }
+            
+            try await PHPhotoLibrary.shared().performChanges {
+                let creationRequest = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: name)
+                creationRequest.addAssets(assets as NSArray)
+            }
+            
+            messages.append(ChatMessage(role: "assistant", content: "Successfully created album '\(name)' with \(assets.count) photos."))
+            
+        } catch {
+            print("Failed to create album: \(error)")
+            messages.append(ChatMessage(role: "assistant", content: "Failed to create album: \(error.localizedDescription)"))
         }
     }
 }

@@ -18,6 +18,9 @@ struct ChatScreen: View {
     @State private var showingPhotoOptions = false
     @State private var showingImagePicker = false
     @State private var showingCamera = false
+    @State private var showingAlbumCreation = false
+    @State private var albumCreationPhotoIds: [String] = []
+    @State private var albumName = ""
     
     var body: some View {
         ZStack {
@@ -37,6 +40,10 @@ struct ChatScreen: View {
                                         Task {
                                             await viewModel.deletePhotos(ids)
                                         }
+                                    },
+                                    onCreateAlbum: { ids in
+                                        albumCreationPhotoIds = ids
+                                        showingAlbumCreation = true
                                     }
                                 )
                                 .id(msg.id)
@@ -116,6 +123,24 @@ struct ChatScreen: View {
                 }
                 Button("Cancel", role: .cancel) { }
             }
+            .alert("Create Album", isPresented: $showingAlbumCreation) {
+                TextField("Album Name", text: $albumName)
+                    .textInputAutocapitalization(.words)
+                Button("Create") {
+                    Task {
+                        await viewModel.createAlbum(name: albumName, photoIds: albumCreationPhotoIds)
+                        albumName = ""
+                        albumCreationPhotoIds = []
+                    }
+                }
+                .disabled(albumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button("Cancel", role: .cancel) {
+                    albumName = ""
+                    albumCreationPhotoIds = []
+                }
+            } message: {
+                Text("Enter a name for your new album with \(albumCreationPhotoIds.count) photos.")
+            }
         }
     }
 }
@@ -126,6 +151,7 @@ struct MessageBubble: View {
     let message: ChatMessage
     let onViewPhotos: ([String]) -> Void
     let onDeletePhotos: ([String]) -> Void
+    let onCreateAlbum: ([String]) -> Void
     
     var body: some View {
         HStack {
@@ -158,7 +184,8 @@ struct MessageBubble: View {
                             imageIds: Array(imageIds.prefix(6)),
                             totalCount: imageIds.count,
                             onViewPhotos: onViewPhotos,
-                            onDeletePhotos: onDeletePhotos
+                            onDeletePhotos: onDeletePhotos,
+                            onCreateAlbum: onCreateAlbum
                         )
                     }
                 }
@@ -175,6 +202,7 @@ struct PhotoToolResultCard: View {
     let totalCount: Int
     let onViewPhotos: ([String]) -> Void
     let onDeletePhotos: ([String]) -> Void
+    let onCreateAlbum: ([String]) -> Void
     @State private var isDeleting = false
     @State private var showDeletedAnimation = false
     
@@ -220,7 +248,7 @@ struct PhotoToolResultCard: View {
                     .disabled(isDeleting)
                     
                     Button("Create Album") {
-                        // TODO: Implement album creation
+                        onCreateAlbum(imageIds)
                     }
                     .buttonStyle(ToolActionButtonStyle(style: .secondary))
                     .disabled(isDeleting)
