@@ -17,8 +17,7 @@ enum ToolDefinitions {
                 type: .object,
                 properties: nil
             )
-        )
-        ,
+        ),
         MessageParameter.Tool(
             name: "search_photos_by_date",
             description: """
@@ -42,6 +41,30 @@ enum ToolDefinitions {
                             description: "End date in YYYY-MM-DD format. Optional - only include for date ranges."
                     )
                 ]
+            )
+        ),
+        
+        // Maybe LLM response might be more robust than longitude/latitude calculations
+        MessageParameter.Tool(
+            name: "search_photos_by_location",
+            description: "Find photos near a geographic coordinate within an optional radius in kilometers.",
+            inputSchema: MessageParameter.Tool.JSONSchema(
+                type: .object,
+                properties: [
+                    "latitude": .init(
+                        type: .number,
+                        description: "Latitude in decimal degrees"
+                    ),
+                    "longitude": .init(
+                        type: .number,
+                        description: "Longitude in decimal degrees"
+                    ),
+                    "radius_km": .init(
+                        type: .number,
+                        description: "Optional radius in kilometers (default 100 km)"
+                    )
+                ],
+                required: ["latitude", "longitude"]
             )
         )
     ]

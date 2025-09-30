@@ -63,6 +63,9 @@ class ChatViewModel: ObservableObject {
         betaHeaders: nil
     )
     
+    // New tool definition for searching photos by geographic location
+
+    
     func sendMessage(_ text: String) async {
         messages.append(ChatMessage(role: "user", content: text))
         
@@ -141,32 +144,42 @@ class ChatViewModel: ObservableObject {
     }
     
     private func handleToolUse(toolName: String, inputJSON: String) async {
-    print("Tool use: \(toolName) with input: \(inputJSON)")
+        print("Tool use: \(toolName) with input: \(inputJSON)")
     
-    switch toolName {
-    case "count_photos":
-        let count = countPhotos()
-        let reply = "You have \(count) photos in your library"
-        messages.append(ChatMessage(role: "assistant", content: reply))
-        
-    case "search_photos_by_date":
-        // Parse JSON string to extract date range
-        if let jsonData = inputJSON.data(using: .utf8),
-           let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
-           let startDateString = json["start_date"] as? String {
+        switch toolName {
+        case "count_photos":
+            let count = countPhotos()
+            let reply = "You have \(count) photos in your library"
+            messages.append(ChatMessage(role: "assistant", content: reply))
             
-            let endDateString = json["end_date"] as? String
-            handlePhotoSearchByDateRange(startDate: startDateString, endDate: endDateString)
+        case "search_photos_by_date":
+            // Parse JSON string to extract date range
+            if let jsonData = inputJSON.data(using: .utf8),
+               let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
+               let startDateString = json["start_date"] as? String {
+                
+                let endDateString = json["end_date"] as? String
+                handlePhotoSearchByDateRange(startDate: startDateString, endDate: endDateString)
+                
+            } else {
+                print("Error: Could not parse date range from JSON: \(inputJSON)")
+                messages.append(ChatMessage(role: "assistant", content: "Could not parse date range from your request."))
+            }
             
-        } else {
-            print("Error: Could not parse date range from JSON: \(inputJSON)")
-            messages.append(ChatMessage(role: "assistant", content: "Could not parse date range from your request."))
+        case "search_photos_by_location":
+            if let data = inputJSON.data(using: .utf8),
+               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let latitude = json["latitude"] as? Double,
+               let longitude = json["longitude"] as? Double {
+                let radius = (json["radius_km"] as? Double) ?? 100
+                handlePhotoSearchByLocation(latitude: latitude, longitude: longitude, radiusKm: radius)
+            } else {
+                messages.append(ChatMessage(role: "assistant", content: "Could not parse location search input."))
+            }
+        default:
+            print("Unknown tool: \(toolName)")
         }
-        
-    default:
-        print("Unknown tool: \(toolName)")
     }
-}
     
     private func countPhotos() -> Int {
         let fetchOptions = PHFetchOptions()
@@ -224,6 +237,46 @@ class ChatViewModel: ObservableObject {
         }
     }
 }
+    
+    private func handlePhotoSearchByLocation(latitude: Double, longitude: Double, radiusKm: Double) {
+        let context = PersistenceController.shared.context
+        let request: NSFetchRequest<PhotoMetadata> = PhotoMetadata.fetchRequest()
+        let allPhotos = (try? context.fetch(request)) ?? []
+        
+        func haversineKm(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
+            let R = 6371.0
+            let dLat = (lat2 - lat1) * .pi / 180
+            let dLon = (lon2 - lon1) * .pi / 180
+            let a =
+                sin(dLat/2) * sin(dLat/2) +
+                cos(lat1 * .pi / 180) * cos(lat2 * .pi / 180) *
+                sin(dLon/2) * sin(dLon/2)
+            let c = 2 * atan2(sqrt(a), sqrt(1-a))
+            return R * c
+        }
+        
+        let matches: [PhotoMetadata] = allPhotos.compactMap { photo in
+            guard let locString = photo.location else { return nil }
+            let parts = locString.split(separator: ",")
+            guard parts.count == 2,
+                  let plat = Double(parts[0]),
+                  let plon = Double(parts[1]) else { return nil }
+            let dist = haversineKm(latitude, longitude, plat, plon)
+            return dist <= radiusKm ? photo : nil
+        }
+        
+        if matches.isEmpty {
+            messages.append(ChatMessage(role: "assistant",
+                                        content: "No photos found within \(String(format: "%.2f", radiusKm)) km of (\(latitude), \(longitude))."))
+        } else {
+            messages.append(ChatMessage(role: "assistant",
+                                        content: "Found \(matches.count) photos within \(String(format: "%.2f", radiusKm)) km of (\(latitude), \(longitude))."))
+            let ids = matches.compactMap { $0.id }.filter { !$0.isEmpty }
+            if !ids.isEmpty {
+                messages.append(ChatMessage(role: "assistant", content: "", imageIdentifiers: ids))
+            }
+        }
+    }
     
     @MainActor
     func deletePhotos(_ photoIds: [String]) async {
