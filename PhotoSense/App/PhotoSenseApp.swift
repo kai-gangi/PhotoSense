@@ -11,7 +11,7 @@ import SwiftUI
 struct PhotoSenseApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ChatScreen(viewModel: ChatViewModel())
         }
     }
 }
