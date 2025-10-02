@@ -30,17 +30,19 @@ struct ChatScreen: View {
     @State private var inputText = ""
     @FocusState private var isInputFocused: Bool
     
+    // REMOVE ActiveSheet + related state, RESTORE original booleans/arrays
+    // Re-added simple presentation state:
     @State private var showingPhotoViewer = false
     @State private var selectedPhotoIds: [String] = []
-    @State private var showingPhotoOptions = false
     @State private var showingImagePicker = false
     @State private var showingCamera = false
     @State private var showingAlbumCreation = false
     @State private var albumCreationPhotoIds: [String] = []
     @State private var albumName = ""
+    @State private var showingPhotoOptions = false
     
-    /// Dependency-injected initializer (explicitly main-actor to allow default ChatViewModel()).
-    @MainActor
+    // Remove: activeSheet, albumName reset in onDismiss
+    /// Restored convenience initializer with default view model.
     init(viewModel: ChatViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -54,9 +56,8 @@ struct ChatScreen: View {
                 toolShortcuts
                 inputBar
             }
-            .onAppear {
-                viewModel.importPhotosToCoreData()
-            }
+            .onAppear { viewModel.importPhotosToCoreData() }
+            // RESTORE per-sheet modifiers
             .sheet(isPresented: $showingPhotoViewer) {
                 PhotoViewerScreen(photoIds: selectedPhotoIds)
             }
@@ -79,8 +80,10 @@ struct ChatScreen: View {
                 TextField("Album Name", text: $albumName)
                     .textInputAutocapitalization(.words)
                 Button("Create") {
+                    let name = albumName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return }
                     Task {
-                        await viewModel.createAlbum(name: albumName, photoIds: albumCreationPhotoIds)
+                        await viewModel.createAlbum(name: name, photoIds: albumCreationPhotoIds)
                         albumName = ""
                         albumCreationPhotoIds = []
                     }
@@ -162,10 +165,9 @@ struct ChatScreen: View {
     private func handleSend() {
         let trimmed = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        let toSend = trimmed
         inputText = ""
         Task {
-            await viewModel.sendMessage(toSend)
+            await viewModel.sendMessage(trimmed)
         }
     }
     
