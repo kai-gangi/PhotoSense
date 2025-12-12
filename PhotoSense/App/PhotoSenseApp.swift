@@ -1,17 +1,22 @@
-//
-//  PhotoSenseApp.swift
-//  PhotoSense
-//
-//  Created by Kai Gangi on 9/13/25.
-//
-
 import SwiftUI
 
 @main
 struct PhotoSenseApp: App {
+    @StateObject private var warmup = WarmupCoordinator()
+    private let persistence = PersistenceController.shared
+
     var body: some Scene {
         WindowGroup {
-            ChatScreen(viewModel: ChatViewModel())
+            Group {
+                if warmup.isRunning {
+                    ProgressView("Starting…")
+                } else {
+                    MainTabView()
+                        .environment(\.managedObjectContext, persistence.container.viewContext)
+                }
+            }
+            .transition(.opacity)
+            .task { await warmup.start() }
         }
     }
 }
