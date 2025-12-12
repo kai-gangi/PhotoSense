@@ -1,29 +1,26 @@
 import Foundation
 
+/// In-memory index for perceptual hashes and duplicate detection.
 actor SimilarityIndex {
-
     static let shared = SimilarityIndex()
-
-    /// photoID -> hash
     private var hashes: [String: UInt64] = [:]
-
+    /// Sets the hash for a photo ID.
     func setHash(_ hash: UInt64, for id: String) {
         hashes[id] = hash
     }
-
+    /// Returns the hash for a photo ID.
     func hash(for id: String) -> UInt64? {
         hashes[id]
     }
-
+    /// Removes a photo ID from the index.
     func remove(id: String) {
         hashes.removeValue(forKey: id)
     }
-
+    /// Clears the index.
     func reset() {
         hashes.removeAll()
     }
-
-    /// All near-duplicates of this hash, excluding `id`.
+    /// Returns all near-duplicates of a hash, excluding the given ID.
     func nearDuplicates(ofHash hash: UInt64,
                         for id: String,
                         maxDistance: Int) -> [String] {
@@ -33,8 +30,7 @@ actor SimilarityIndex {
             return d <= maxDistance ? otherId : nil
         }
     }
-
-    /// Raw snapshot if you ever need it for debugging.
+    /// Returns a snapshot of the index for debugging.
     func snapshot() -> [String: UInt64] {
         hashes
     }

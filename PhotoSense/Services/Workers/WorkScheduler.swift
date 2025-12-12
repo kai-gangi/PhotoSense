@@ -7,15 +7,31 @@ actor WorkScheduler {
     private var queue: [WorkItem] = []
     private var running = false
     private let maxConcurrent = 2
+    
+    // Progress tracking
+    private(set) var totalEnqueued = 0
+    private(set) var processedCount = 0
+    
+    var progress: Double {
+        guard totalEnqueued > 0 else { return 1.0 }
+        return Double(processedCount) / Double(totalEnqueued)
+    }
 
     func enqueue(_ item: WorkItem) {
         queue.append(item)
+        totalEnqueued += 1
         startIfNeeded()
     }
 
     func enqueueMany(_ items: [WorkItem]) {
         queue.append(contentsOf: items)
+        totalEnqueued += items.count
         startIfNeeded()
+    }
+    
+    func resetProgress() {
+        totalEnqueued = 0
+        processedCount = 0
     }
 
     private func startIfNeeded() {
@@ -38,10 +54,15 @@ actor WorkScheduler {
         }
 
         running = false
+        
+        // Reset when complete
+        totalEnqueued = 0
+        processedCount = 0
     }
 
     private func workerLoop() async {
         let ctx = PersistenceController.shared.newBackgroundContext()
+        ctx.undoManager = nil
 
         while true {
             guard let next = queue.popFirst() else { break }
@@ -58,9 +79,20 @@ actor WorkScheduler {
 
             case .perceptualHash(let id):
                 await SimilarityWorker.process(id: id, context: ctx)
+                
+            case .duplicateHash(let id):
+                await DuplicateWorker.process(id: id, context: ctx)
+                
+            case .ocr(let id):
+                await EmbeddingWorker.processOCR(id: id, context: ctx)
+                
+            case .fullAnalysis(let id):
+                await EmbeddingWorker.processFullAnalysis(id: id, context: ctx)
             }
+            
+            processedCount += 1
 
-            // prevent thermal load
+            // Prevent thermal load
             try? await Task.sleep(nanoseconds: 5_000_000)
         }
     }
@@ -71,3 +103,4 @@ private extension Array {
         isEmpty ? nil : removeFirst()
     }
 }
+

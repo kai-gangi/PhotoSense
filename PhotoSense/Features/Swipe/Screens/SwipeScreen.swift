@@ -22,7 +22,17 @@ struct SwipeScreen: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color.black.ignoresSafeArea()
+                // Animated gradient background
+                LinearGradient(
+                    colors: [
+                        Color.black,
+                        Color(white: 0.03)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                
                 mainContent
             }
             .navigationBarHidden(true)
@@ -94,28 +104,60 @@ struct SwipeScreen: View {
                 }
                 .frame(width: cardWidth, height: cardHeight)
                 .overlay(alignment: .bottomLeading) {
-                    Button { manualSwipeDirection = .left } label: {
-                        Image(systemName: "xmark")
-                            .font(.title.bold())
-                            .foregroundColor(.white)
-                            .frame(width: 64, height: 64)
-                            .background(Circle().fill(Color.red))
+                    Button {
+                        HapticManager.warning()
+                        manualSwipeDirection = .left
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [.red, .orange.opacity(0.8)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .shadow(color: .red.opacity(0.5), radius: 10)
+                            
+                            Image(systemName: "xmark")
+                                .font(.title.bold())
+                                .foregroundColor(.white)
+                        }
+                        .frame(width: 64, height: 64)
                     }
                     .disabled(!hasPhoto)
                     .opacity(hasPhoto && !isCardBeingDragged ? 1 : 0)
+                    .scaleEffect(hasPhoto && !isCardBeingDragged ? 1 : 0.8)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isCardBeingDragged)
                     .padding(.leading, 8)
                     .padding(.bottom, 12)
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    Button { manualSwipeDirection = .right } label: {
-                        Image(systemName: "hand.thumbsup.fill")
-                            .font(.title.bold())
-                            .foregroundColor(.white)
-                            .frame(width: 64, height: 64)
-                            .background(Circle().fill(Color.green))
+                    Button {
+                        HapticManager.success()
+                        manualSwipeDirection = .right
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [.green, .cyan.opacity(0.7)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .shadow(color: .green.opacity(0.5), radius: 10)
+                            
+                            Image(systemName: "hand.thumbsup.fill")
+                                .font(.title.bold())
+                                .foregroundColor(.white)
+                        }
+                        .frame(width: 64, height: 64)
                     }
                     .disabled(!hasPhoto)
                     .opacity(hasPhoto && !isCardBeingDragged ? 1 : 0)
+                    .scaleEffect(hasPhoto && !isCardBeingDragged ? 1 : 0.8)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isCardBeingDragged)
                     .padding(.trailing, 8)
                     .padding(.bottom, 12)
                 }
@@ -158,37 +200,103 @@ struct SwipeScreen: View {
     }
 
     private var footerButtons: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
 
-            Button("Select Month") { showMonthPicker = true }
-                .font(.caption.bold())
+            Button {
+                HapticManager.mediumTap()
+                showMonthPicker = true
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Month")
+                        .font(.caption2.bold())
+                }
                 .foregroundColor(.white)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Color.white.opacity(0.15))
-                .cornerRadius(10)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(
+                    Capsule()
+                        .fill(Color.white.opacity(0.1))
+                )
+            }
 
-            Button(viewArchiveButtonTitle) { showArchive = true }
-                .font(.caption.bold())
+            Button {
+                HapticManager.mediumTap()
+                showArchive = true
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "archivebox.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text(viewArchiveButtonTitle)
+                        .font(.caption2.bold())
+                }
                 .foregroundColor(.white)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Color.red.opacity(0.9))
-                .cornerRadius(10)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [.red.opacity(0.7), .orange.opacity(0.6)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                )
+                .shadow(color: .red.opacity(0.3), radius: 6)
+            }
         }
     }
 
     // EMPTY STATES
     private var emptyState: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "checkmark.circle")
-                .font(.system(size: 64))
-                .foregroundColor(.green)
-            Text("All Done!")
-                .font(.title.bold())
-                .foregroundColor(.white)
-            Text("You've reviewed all your photos")
-                .foregroundColor(.white.opacity(0.7))
+        VStack(spacing: 24) {
+            // Show buttons at top like other states
+            VStack(spacing: 6) {
+                footerInfo
+                footerButtons
+            }
+            .padding(.top, 20)
+            
+            Spacer()
+            
+            ZStack {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [.green.opacity(0.3), .clear],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: 60
+                        )
+                    )
+                    .frame(width: 120, height: 120)
+                    .blur(radius: 10)
+                
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 64))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [.green, .cyan],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .symbolEffect(.bounce, options: .nonRepeating)
+            }
+            
+            VStack(spacing: 8) {
+                Text("All Done!")
+                    .font(.title.bold())
+                    .foregroundColor(.white)
+                
+                Text("You've reviewed all your photos")
+                    .font(.subheadline)
+                    .foregroundColor(.white.opacity(0.6))
+            }
+            
+            Spacer()
         }
     }
 
@@ -250,20 +358,30 @@ struct SwipeScreen: View {
     }
 
     // MARK: ————————————————
-    // ARCHIVE SHEET (unchanged)
+    // ARCHIVE SHEET
     // MARK: ————————————————
     @ViewBuilder
     private var archiveSheet: some View {
         NavigationView {
-            VStack(spacing: 0) {
-                archiveHeader
-                archiveGrid
-                if isSelectingArchive {
-                    archiveSelectionBar
+            ZStack {
+                // Dark gradient background
+                LinearGradient(
+                    colors: [Color.black, Color(white: 0.05)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                
+                VStack(spacing: 0) {
+                    archiveHeader
+                    archiveGrid
+                    if isSelectingArchive && !selectedArchiveIds.isEmpty {
+                        archiveSelectionBar
+                    }
                 }
             }
             .navigationBarHidden(true)
-            .onChange(of: viewModel.archivedPhotos.map(\.id)) { ids in
+            .onChange(of: viewModel.archivedPhotos.map(\.id)) { oldIds, ids in
                 selectedArchiveIds = selectedArchiveIds.intersection(Set(ids))
                 if ids.isEmpty { isSelectingArchive = false }
             }
@@ -271,49 +389,113 @@ struct SwipeScreen: View {
     }
 
     private var archiveHeader: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(spacing: 16) {
+            // Title row
             HStack {
                 Text("Archive")
                     .font(.title.bold())
-                Spacer()
-                Button(selectButtonLabel, action: handleSelectButtonTap)
-                    .font(.caption.bold())
                     .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.blue)
-                    .cornerRadius(999)
-                    .disabled(viewModel.archivedPhotos.isEmpty)
+                Spacer()
+                Button {
+                    HapticManager.lightTap()
+                    handleSelectButtonTap()
+                } label: {
+                    Text(selectButtonLabel)
+                        .font(.subheadline.bold())
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [.cyan, .blue],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                        )
+                }
+                .disabled(viewModel.archivedPhotos.isEmpty)
+                .opacity(viewModel.archivedPhotos.isEmpty ? 0.5 : 1)
             }
+            
+            // Summary row
             HStack {
                 Text(archiveSummaryText)
-                    .foregroundColor(.secondary)
+                    .font(.subheadline)
+                    .foregroundColor(.white.opacity(0.6))
                 Spacer()
-                Button("Delete All", action: deleteAllArchivedPhotos)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Color.red)
-                    .cornerRadius(999)
-                    .opacity(viewModel.archivedPhotos.isEmpty ? 0.5 : 1)
-                    .disabled(viewModel.archivedPhotos.isEmpty)
+                
+                if !viewModel.archivedPhotos.isEmpty {
+                    Button {
+                        HapticManager.warning()
+                        deleteAllArchivedPhotos()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "trash.fill")
+                                .font(.caption)
+                            Text("Delete All")
+                                .font(.subheadline.bold())
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [.red, .orange.opacity(0.8)],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                        )
+                    }
+                }
             }
         }
-        .padding()
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 12)
     }
 
     private var archiveGrid: some View {
         GeometryReader { geo in
             let tileSize = (geo.size.width - 32 - 16) / 3
-            ScrollView {
-                LazyVGrid(columns: archiveColumns, spacing: 8) {
-                    ForEach(viewModel.archivedPhotos) { photo in
-                        archiveTile(photo: photo, tileSize: tileSize)
+            ScrollView(showsIndicators: false) {
+                if viewModel.archivedPhotos.isEmpty {
+                    // Empty state
+                    VStack(spacing: 16) {
+                        Spacer()
+                        Image(systemName: "archivebox")
+                            .font(.system(size: 56))
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [.gray, .gray.opacity(0.5)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                        Text("No Archived Photos")
+                            .font(.title3.bold())
+                            .foregroundColor(.white)
+                        Text("Photos you swipe left will appear here")
+                            .font(.subheadline)
+                            .foregroundColor(.white.opacity(0.6))
+                        Spacer()
                     }
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height - 100)
+                } else {
+                    LazyVGrid(columns: archiveColumns, spacing: 8) {
+                        ForEach(viewModel.archivedPhotos) { photo in
+                            archiveTile(photo: photo, tileSize: tileSize)
+                        }
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                    .padding(.bottom, isSelectingArchive ? 120 : 20)
                 }
-                .padding(.horizontal)
-                .padding(.top, 12)
-                .padding(.bottom, isSelectingArchive ? 60 : 20)
             }
         }
     }
@@ -321,27 +503,25 @@ struct SwipeScreen: View {
     private func archiveTile(photo: ArchivedPhoto, tileSize: CGFloat) -> some View {
         let isSelected = selectedArchiveIds.contains(photo.id)
 
-        return ZStack {
+        return ZStack(alignment: .topTrailing) {
             CleanupThumbnailImage(photoId: photo.id, size: tileSize)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             if isSelectingArchive {
-                VStack {
-                    HStack {
-                        Spacer()
-                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                            .foregroundColor(isSelected ? .blue : .white)
-                    }
-                    Spacer()
-                }
-                .padding(6)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundStyle(isSelected ? .cyan : .white.opacity(0.7))
+                    .shadow(color: .black.opacity(0.5), radius: 3)
+                    .padding(8)
             }
         }
         .frame(width: tileSize, height: tileSize)
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 3)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(isSelected ? Color.cyan : Color.clear, lineWidth: 3)
         )
         .onTapGesture {
+            HapticManager.lightTap()
             if isSelectingArchive {
                 if isSelected { selectedArchiveIds.remove(photo.id) }
                 else { selectedArchiveIds.insert(photo.id) }
@@ -350,32 +530,71 @@ struct SwipeScreen: View {
     }
 
     private var archiveSelectionBar: some View {
-        VStack(spacing: 10) {
-            Text("Selected: \(selectedArchiveIds.count)")
-            HStack {
-                Button("Delete") {
+        VStack(spacing: 12) {
+            Text("\(selectedArchiveIds.count) selected")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.white.opacity(0.7))
+            
+            HStack(spacing: 12) {
+                Button {
+                    HapticManager.warning()
                     Task { await viewModel.deleteArchivedPhotos(ids: Array(selectedArchiveIds)) }
                     resetArchiveSelectionState()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "trash.fill")
+                        Text("Delete")
+                            .fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [.red, .orange.opacity(0.8)],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                    )
+                    .foregroundColor(.white)
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.red)
-                .foregroundColor(.white)
-                .cornerRadius(10)
 
-                Button("Recover") {
+                Button {
+                    HapticManager.success()
                     viewModel.recoverArchivedPhotos(ids: Array(selectedArchiveIds))
                     resetArchiveSelectionState()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.uturn.backward")
+                        Text("Recover")
+                            .fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [.cyan, .blue.opacity(0.8)],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                    )
+                    .foregroundColor(.white)
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.green)
-                .foregroundColor(.white)
-                .cornerRadius(10)
             }
         }
-        .padding()
-        .background(Color(UIColor.secondarySystemBackground))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 16)
+        .background(
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
+                .ignoresSafeArea(edges: .bottom)
+        )
     }
 
     private var archiveSummaryText: String {
@@ -420,26 +639,39 @@ private struct ProgressRingView: View {
     var isActive: Bool
     var size: CGFloat = 32
     var lineWidth: CGFloat = 5
+    
+    @State private var rotation: Double = 0
 
     var body: some View {
         let clamped = min(max(progress, 0), 1)
-        let tint = isComplete ? Color.green : Color.green.opacity(isActive ? 1 : 0.3)
-        let base = Color.white.opacity(isActive ? 0.25 : 0.1)
+        let tint = isComplete 
+            ? LinearGradient(colors: [.green, .cyan], startPoint: .topLeading, endPoint: .bottomTrailing)
+            : LinearGradient(colors: [.cyan, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)
+        let base = Color.white.opacity(isActive ? 0.15 : 0.1)
 
         ZStack {
+            // Background ring
             Circle()
                 .stroke(base, lineWidth: lineWidth)
+            
+            // Progress ring with gradient
             Circle()
                 .trim(from: 0, to: CGFloat(clamped))
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .shadow(color: isComplete ? .green.opacity(0.5) : .cyan.opacity(0.5), radius: 4)
+            
+            // Checkmark or percentage
             if isComplete {
                 Image(systemName: "checkmark")
-                    .font(.system(size: size * 0.45, weight: .bold))
-                    .foregroundColor(.green)
+                    .font(.system(size: size * 0.4, weight: .bold))
+                    .foregroundStyle(
+                        LinearGradient(colors: [.green, .cyan], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
             }
         }
         .frame(width: size, height: size)
+        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: clamped)
     }
 }
 

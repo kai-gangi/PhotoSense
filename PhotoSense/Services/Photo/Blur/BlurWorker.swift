@@ -12,7 +12,8 @@ enum BlurWorker {
         guard let thumbnail = await BlurDetectionService.loadSmallThumbnail(asset: asset) else { return }
 
         // 🚫 Prevent GPU work while app is backgrounded
-        guard UIApplication.shared.applicationState == .active else {
+        let appState = await MainActor.run { UIApplication.shared.applicationState }
+        guard appState == .active else {
             print("Skipping blur for \(id) — app is backgrounded")
             return
         }

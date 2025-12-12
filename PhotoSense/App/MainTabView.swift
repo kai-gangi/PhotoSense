@@ -1,13 +1,13 @@
+
 import SwiftUI
 
+/// Main tab view for app navigation.
 struct MainTabView: View {
     @State private var selectedTab = 1
     @StateObject private var swipeVM = SwipeViewModel()
 
     var body: some View {
         TabView(selection: $selectedTab) {
-
-            // CLEAN TAB
             NavigationStack {
                 CleanScreen()
             }
@@ -16,12 +16,28 @@ struct MainTabView: View {
             }
             .tag(0)
 
-            // SWIPE TAB
             SwipeScreen(viewModel: swipeVM)
                 .tabItem {
-                    Label("Swipe", systemImage: "calendar")
+                    Label("Swipe", systemImage: "rectangle.stack")
                 }
                 .tag(1)
+
+            ChatScreen()
+                .tabItem {
+                    Label("Chat", systemImage: "bubble.left.and.bubble.right")
+                }
+                .tag(2)
+        }
+        .tint(.cyan)
+        .onChange(of: selectedTab) { _, _ in
+            HapticManager.lightTap()
+        }
+        .onAppear {
+            let appearance = UITabBarAppearance()
+            appearance.configureWithOpaqueBackground()
+            appearance.backgroundColor = UIColor.black.withAlphaComponent(0.95)
+            UITabBar.appearance().standardAppearance = appearance
+            UITabBar.appearance().scrollEdgeAppearance = appearance
         }
     }
 }

@@ -6,10 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		3F24FDDD2E75F917004513C9 /* SwiftAnthropic in Frameworks */ = {isa = PBXBuildFile; productRef = 3F24FDDC2E75F917004513C9 /* SwiftAnthropic */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXContainerItemProxy section */
 		3F24FDA32E75F6B8004513C9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -28,36 +24,57 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		3F24FD952E75F6B6004513C9 /* PhotoSense.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotoSense.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		3F24FDA22E75F6B8004513C9 /* PhotoSenseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoSenseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		3F24FDAC2E75F6B8004513C9 /* PhotoSenseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoSenseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F98DDF82EEBAA380068912F /* PhotoSense.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotoSense.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F98DDF92EEBAA380068912F /* PhotoSenseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoSenseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F98DDFA2EEBAA380068912F /* PhotoSenseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoSenseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3F6577A32EE5EC46005EA64E /* Exceptions for "PhotoSense" folder in "PhotoSense" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CoreData/PhotoMetadata.xcdatamodeld,
+				Features/Chat/Components/Untitled.swift,
+				Info.plist,
+			);
+			target = 3F24FD942E75F6B6004513C9 /* PhotoSense */;
+		};
 		3FDE19D22E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Models/PhotoMetadata/PhotoMetadata.xcdatamodeld,
-				"Models/PhotoMetadata/PhotoMetadata+CoreDataClass.swift",
-				"Models/PhotoMetadata/PhotoMetadata+CoreDataProperties.swift",
+				CoreData/PhotoMetadata.xcdatamodeld,
+				"CoreData/PhotoMetadata+CoreDataClass.swift",
+				"CoreData/PhotoMetadata+CoreDataProperties.swift",
 			);
 			target = 3F24FDA12E75F6B8004513C9 /* PhotoSenseTests */;
 		};
 		3FDE19D32E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseUITests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Models/PhotoMetadata/PhotoMetadata.xcdatamodeld,
-				"Models/PhotoMetadata/PhotoMetadata+CoreDataClass.swift",
-				"Models/PhotoMetadata/PhotoMetadata+CoreDataProperties.swift",
+				CoreData/PhotoMetadata.xcdatamodeld,
+				"CoreData/PhotoMetadata+CoreDataClass.swift",
+				"CoreData/PhotoMetadata+CoreDataProperties.swift",
 			);
 			target = 3F24FDAB2E75F6B8004513C9 /* PhotoSenseUITests */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		3FA303E92EEBA9FB0054EEDC /* Exceptions for "PhotoSense" folder in "Copy Bundle Resources" phase from "PhotoSense" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 3F24FD932E75F6B6004513C9 /* Resources */;
+			membershipExceptions = (
+				CoreData/PhotoMetadata.xcdatamodeld,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3F24FD972E75F6B6004513C9 /* PhotoSense */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				3F6577A32EE5EC46005EA64E /* Exceptions for "PhotoSense" folder in "PhotoSense" target */,
+				3FA303E92EEBA9FB0054EEDC /* Exceptions for "PhotoSense" folder in "Copy Bundle Resources" phase from "PhotoSense" target */,
 				3FDE19D22E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseTests" target */,
 				3FDE19D32E77433800CFDD9E /* Exceptions for "PhotoSense" folder in "PhotoSenseUITests" target */,
 			);
@@ -81,7 +98,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3F24FDDD2E75F917004513C9 /* SwiftAnthropic in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -105,21 +121,13 @@
 		3F24FD8C2E75F6B6004513C9 = {
 			isa = PBXGroup;
 			children = (
-				3F24FD972E75F6B6004513C9 /* PhotoSense */,
 				3F24FDA52E75F6B8004513C9 /* PhotoSenseTests */,
 				3F24FDAF2E75F6B8004513C9 /* PhotoSenseUITests */,
-				3F24FD962E75F6B6004513C9 /* Products */,
+				3F24FD972E75F6B6004513C9 /* PhotoSense */,
+				3F98DDF82EEBAA380068912F /* PhotoSense.app */,
+				3F98DDF92EEBAA380068912F /* PhotoSenseTests.xctest */,
+				3F98DDFA2EEBAA380068912F /* PhotoSenseUITests.xctest */,
 			);
-			sourceTree = "<group>";
-		};
-		3F24FD962E75F6B6004513C9 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				3F24FD952E75F6B6004513C9 /* PhotoSense.app */,
-				3F24FDA22E75F6B8004513C9 /* PhotoSenseTests.xctest */,
-				3F24FDAC2E75F6B8004513C9 /* PhotoSenseUITests.xctest */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -142,10 +150,9 @@
 			);
 			name = PhotoSense;
 			packageProductDependencies = (
-				3F24FDDC2E75F917004513C9 /* SwiftAnthropic */,
 			);
 			productName = PhotoSense;
-			productReference = 3F24FD952E75F6B6004513C9 /* PhotoSense.app */;
+			productReference = 3F98DDF82EEBAA380068912F /* PhotoSense.app */;
 			productType = "com.apple.product-type.application";
 		};
 		3F24FDA12E75F6B8004513C9 /* PhotoSenseTests */ = {
@@ -168,7 +175,7 @@
 			packageProductDependencies = (
 			);
 			productName = PhotoSenseTests;
-			productReference = 3F24FDA22E75F6B8004513C9 /* PhotoSenseTests.xctest */;
+			productReference = 3F98DDF92EEBAA380068912F /* PhotoSenseTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		3F24FDAB2E75F6B8004513C9 /* PhotoSenseUITests */ = {
@@ -191,7 +198,7 @@
 			packageProductDependencies = (
 			);
 			productName = PhotoSenseUITests;
-			productReference = 3F24FDAC2E75F6B8004513C9 /* PhotoSenseUITests.xctest */;
+			productReference = 3F98DDFA2EEBAA380068912F /* PhotoSenseUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -202,7 +209,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1640;
-				LastUpgradeCheck = 1640;
+				LastUpgradeCheck = 2610;
 				TargetAttributes = {
 					3F24FD942E75F6B6004513C9 = {
 						CreatedOnToolsVersion = 16.4;
@@ -227,10 +234,9 @@
 			mainGroup = 3F24FD8C2E75F6B6004513C9;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				3F24FDCF2E75F7D3004513C9 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */,
 			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 3F24FD962E75F6B6004513C9 /* Products */;
+			productRefGroup = 3F24FD8C2E75F6B6004513C9;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -362,6 +368,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -419,6 +426,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -434,12 +442,15 @@
 				DEVELOPMENT_TEAM = XT3VU878L6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
+				INFOPLIST_FILE = PhotoSense/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -463,12 +474,15 @@
 				DEVELOPMENT_TEAM = XT3VU878L6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
+				INFOPLIST_FILE = PhotoSense/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -594,25 +608,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		3F24FDCF2E75F7D3004513C9 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/jamesrochabrun/SwiftAnthropic";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.4.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		3F24FDDC2E75F917004513C9 /* SwiftAnthropic */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 3F24FDCF2E75F7D3004513C9 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */;
-			productName = SwiftAnthropic;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 3F24FD8D2E75F6B6004513C9 /* Project object */;
 }

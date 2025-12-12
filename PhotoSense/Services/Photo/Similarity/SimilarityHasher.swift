@@ -1,20 +1,17 @@
 import UIKit
 
+/// Provides perceptual hashing and Hamming distance for image similarity.
 enum SimilarityHasher {
-
-    /// Compute an 8x8 perceptual hash (average hash) for the given image.
+    /// Computes a 9x8 perceptual hash (dHash) for the given image.
     static func hash(for image: UIImage) -> UInt64? {
         guard let cgImage = image.cgImage else { return nil }
-
-        let width = 8
+        let width = 9
         let height = 8
         let bitsPerComponent = 8
         let bytesPerRow = width
         let colorSpace = CGColorSpaceCreateDeviceGray()
         let bitmapInfo = CGImageAlphaInfo.none.rawValue
-
         var pixels = [UInt8](repeating: 0, count: width * height)
-
         guard let context = CGContext(
             data: &pixels,
             width: width,
@@ -26,25 +23,24 @@ enum SimilarityHasher {
         ) else {
             return nil
         }
-
-        context.interpolationQuality = .low
+        context.interpolationQuality = .medium
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
-
-        // Average intensity
-        let sum = pixels.reduce(0) { $0 + Int($1) }
-        let avg = sum / pixels.count
-
-        // Build 64-bit hash: bit = 1 if pixel >= avg
         var hash: UInt64 = 0
-        for (i, px) in pixels.enumerated() {
-            if Int(px) >= avg {
-                hash |= (1 << UInt64(i))
+        var bitIndex = 0
+        for row in 0..<height {
+            for col in 0..<(width - 1) {
+                let idx = row * width + col
+                let leftPixel = pixels[idx]
+                let rightPixel = pixels[idx + 1]
+                if leftPixel > rightPixel {
+                    hash |= (1 << UInt64(bitIndex))
+                }
+                bitIndex += 1
             }
         }
         return hash
     }
-
-    /// Hamming distance between two 64-bit hashes.
+    /// Computes Hamming distance between two 64-bit hashes.
     static func hammingDistance(_ a: UInt64, _ b: UInt64) -> Int {
         var x = a ^ b
         var count = 0

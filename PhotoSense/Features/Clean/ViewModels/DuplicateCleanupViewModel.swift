@@ -24,10 +24,9 @@ final class DuplicateCleanupViewModel: ObservableObject {
 
     func load() async {
         isLoading = true
-        let context = container.newBackgroundContext()
-        context.undoManager = nil
+        let context = container.viewContext  // Use main context for UI
 
-        let groups = await context.perform { () -> [Group] in
+        let groups = await MainActor.run { () -> [Group] in
             let req: NSFetchRequest<PhotoMetadata> = PhotoMetadata.fetchRequest()
             req.predicate = NSPredicate(format: "duplicateHash != nil")
             req.fetchBatchSize = 200
@@ -38,7 +37,9 @@ final class DuplicateCleanupViewModel: ObservableObject {
             return grouped
                 .filter { $0.value.count > 1 }
                 .map { (hash, photos) in
-                    Group(id: hash, photos: photos)
+                    // Sort by date, newest first
+                    let sorted = photos.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+                    return Group(id: hash, photos: sorted)
                 }
                 .sorted { $0.photos.count > $1.photos.count }
         }
@@ -60,12 +61,47 @@ final class DuplicateCleanupViewModel: ObservableObject {
     var totalSelectedCount: Int {
         selectedIDs.count
     }
+    
+    var selectedStorageSize: String {
+        "\(selectedIDs.count) photos"
+    }
 
     func toggleSelection(photo: PhotoMetadata) {
         if selectedIDs.contains(photo.id) {
             selectedIDs.remove(photo.id)
         } else {
             selectedIDs.insert(photo.id)
+        }
+    }
+    
+    func selectAllDuplicates() {
+        var newSelection = Set<String>()
+        for group in groups {
+            // Select all except first (best) in each group
+            for photo in group.photos.dropFirst() {
+                newSelection.insert(photo.id)
+            }
+        }
+        selectedIDs = newSelection
+    }
+    
+    func deselectAll() {
+        selectedIDs.removeAll()
+    }
+    
+    func selectAllInGroup(_ group: Group) {
+        // Toggle: if all are selected, deselect all; otherwise select all except first
+        let duplicates = Array(group.photos.dropFirst())
+        let allSelected = duplicates.allSatisfy { selectedIDs.contains($0.id) }
+        
+        if allSelected {
+            for photo in duplicates {
+                selectedIDs.remove(photo.id)
+            }
+        } else {
+            for photo in duplicates {
+                selectedIDs.insert(photo.id)
+            }
         }
     }
 

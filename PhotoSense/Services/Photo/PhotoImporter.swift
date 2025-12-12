@@ -37,19 +37,31 @@ final class PhotoImporter: NSObject, PHPhotoLibraryChangeObserver {
 
         let ctx = PersistenceController.shared.newBackgroundContext()
         ctx.undoManager = nil
+        
+        // Extract asset data outside the perform block to avoid Sendable issues
+        var assetData: [(id: String, date: Date?, width: Int32, height: Int32, isScreenshot: Bool)] = []
+        fetch.enumerateObjects { asset, _, _ in
+            assetData.append((
+                id: asset.localIdentifier,
+                date: asset.creationDate,
+                width: Int32(asset.pixelWidth),
+                height: Int32(asset.pixelHeight),
+                isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot)
+            ))
+        }
 
         await ctx.perform {
             let existing = self.fetchExistingIDs(in: ctx)
             var inserted = 0
 
-            fetch.enumerateObjects { asset, _, _ in
-                if !existing.contains(asset.localIdentifier) {
+            for asset in assetData {
+                if !existing.contains(asset.id) {
                     let p = PhotoMetadata(context: ctx)
-                    p.id = asset.localIdentifier
-                    p.date = asset.creationDate
-                    p.width = Int32(asset.pixelWidth)
-                    p.height = Int32(asset.pixelHeight)
-                    p.fileType = asset.mediaSubtypes.contains(.photoScreenshot) ? "screenshot" : "camera"
+                    p.id = asset.id
+                    p.date = asset.date
+                    p.width = asset.width
+                    p.height = asset.height
+                    p.fileType = asset.isScreenshot ? "screenshot" : "camera"
                     p.blurChecked = false
                     p.isBlurry = false
                     p.faceChecked = false
@@ -86,27 +98,37 @@ final class PhotoImporter: NSObject, PHPhotoLibraryChangeObserver {
 
     private func handleChanges(added: [PHAsset], removed: [PHAsset]) async {
         let ctx = PersistenceController.shared.newBackgroundContext()
+        
+        // Extract data from PHAssets before perform block
+        let addedData = added.map { asset in
+            (id: asset.localIdentifier,
+             date: asset.creationDate,
+             width: Int32(asset.pixelWidth),
+             height: Int32(asset.pixelHeight),
+             isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot))
+        }
+        let removedIDs = removed.map { $0.localIdentifier }
 
         await ctx.perform {
-            for asset in added {
+            for asset in addedData {
                 let p = PhotoMetadata(context: ctx)
-                p.id = asset.localIdentifier
-                p.date = asset.creationDate
-                p.width = Int32(asset.pixelWidth)
-                p.height = Int32(asset.pixelHeight)
-                p.fileType = asset.mediaSubtypes.contains(.photoScreenshot) ? "screenshot" : "camera"
+                p.id = asset.id
+                p.date = asset.date
+                p.width = asset.width
+                p.height = asset.height
+                p.fileType = asset.isScreenshot ? "screenshot" : "camera"
             }
 
-            for asset in removed {
-                self.delete(id: asset.localIdentifier, in: ctx)
+            for id in removedIDs {
+                self.delete(id: id, in: ctx)
             }
 
             try? ctx.save()
         }
 
         // Newly added → send to background work queues
-        for asset in added {
-            await WorkScheduler.shared.enqueue(.blur(assetID: asset.localIdentifier))
+        for asset in addedData {
+            await WorkScheduler.shared.enqueue(.blur(assetID: asset.id))
         }
     }
 

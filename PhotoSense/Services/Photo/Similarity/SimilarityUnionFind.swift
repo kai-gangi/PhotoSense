@@ -1,53 +1,42 @@
 import Foundation
 
+/// Disjoint-set union-find for duplicate photo clustering.
 actor SimilarityUnionFind {
-
     static let shared = SimilarityUnionFind()
-
     private var parent: [String: String] = [:]
     private var rank: [String: Int] = [:]
-
-    // MARK: - Core DSU
-
+    /// Initializes a set for the given ID.
     private func makeSet(_ id: String) {
         guard parent[id] == nil else { return }
         parent[id] = id
         rank[id] = 0
     }
-
+    /// Finds the root of the set for the given ID.
     private func findInternal(_ id: String) -> String? {
         guard var root = parent[id] else { return nil }
-
-        // Find root
         while let p = parent[root], p != root {
             root = p
         }
-
-        // Path compression
         var node = id
         while let p = parent[node], p != root {
             parent[node] = root
             node = p
         }
-
         return root
     }
-
+    /// Returns the root of the set for the given ID.
     func find(_ id: String) -> String? {
         findInternal(id)
     }
-
+    /// Unions the sets containing a and b.
     func union(_ a: String, _ b: String) {
         makeSet(a)
         makeSet(b)
-
         guard let rootA = findInternal(a), let rootB = findInternal(b), rootA != rootB else {
             return
         }
-
         let rankA = rank[rootA] ?? 0
         let rankB = rank[rootB] ?? 0
-
         if rankA < rankB {
             parent[rootA] = rootB
         } else if rankA > rankB {
@@ -57,7 +46,6 @@ actor SimilarityUnionFind {
             rank[rootA] = rankA + 1
         }
     }
-
     func remove(_ id: String) {
         parent.removeValue(forKey: id)
         rank.removeValue(forKey: id)

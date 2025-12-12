@@ -1,176 +1,155 @@
-////
-////  ChatViewModel.swift
-////  PhotoSense
-////
-//
-//import SwiftUI
-//import SwiftAnthropic
-//import os.log
-//
-//@MainActor
-//class ChatViewModel: ObservableObject {
-//    // MARK: - Properties
-//    private lazy var chatService = ChatService.default
-//    private lazy var toolHandler = ToolHandler()
-//    private let services = Services.shared
-//    
-//    private let logger = Logger(subsystem: "com.photosense", category: "ChatViewModel")
-//    
-//    @Published var messages: [ChatMessage] = [
-//        ChatMessage(role: "assistant", content: "Hello! how can I help?")
-//    ]
-//    
-//    @Published var streamingMessageIndex: Int? = nil
-//    @Published var uploadedPhotoId: String? = nil
-//    
-//    // MARK: - Message Handling
-//    
-//    func sendMessage(_ text: String) async {
-//        messages.append(ChatMessage(role: "user", content: text))
-//        messages.append(ChatMessage(role: "assistant", content: ""))
-//        streamingMessageIndex = messages.count - 1
-//        await chatService.streamMessage(
-//            messages: messages.dropLast(),
-//            onTextDelta: { [weak self] delta in
-//                await self?.handleTextDelta(delta)
-//            },
-//            onToolUse: { [weak self] toolName, inputJSON in
-////                await self?.toolHandler.handleToolUse(toolName: toolName, inputJSON: inputJSON)
-//                print("test")
-//            },
-//            onComplete: { [weak self] in
-//                await self?.handleStreamComplete()
-//            },
-//            onError: { [weak self] error in
-//                await self?.handleStreamError(error)
-//            }
-//        )
-//        
-//        streamingMessageIndex = nil
-//    }
-//    
-//    func sendMessageWithPhoto(_ text: String, uploadedImage: UIImage) async {
-//        let displayText = text.isEmpty ? "Search for similar photos" : text
-//        messages.append(ChatMessage(role: "user", content: displayText))
-//        messages.append(ChatMessage(role: "assistant", content: "🔍 Finding similar photos..."))
-//        streamingMessageIndex = messages.count - 1
-//        
-//        let matches = await services.faceSearchService.findSimilarFaces(uploadedImage: uploadedImage)
-//        await updateWithSearchResults(matches)
-//        
-//        streamingMessageIndex = nil
-//    }
-//    
-//    func handleUploadedUIImage(_ image: UIImage, assetIdentifier: String?) {
-//        Task {
-//            let matches: [PhotoMetadata]
-//            
-//            if let id = assetIdentifier, services.photoSearchService.photoExists(id) {
-//                matches = await services.faceSearchService.findMatchingFaces(for: id)
-//            } else {
-//                matches = await services.faceSearchService.findSimilarFaces(uploadedImage: image)
-//            }
-//            
-//            await updateWithSearchResults(matches)
-//        }
-//    }
-//    
-//    // MARK: - Photo Management
-//    
-//    func deletePhotos(_ photoIds: [String]) async {
-//        do {
-//            try await services.photoSearchService.deletePhotos(photoIds)
-//            await updateMessagesAfterDeletion(photoIds)
-//        } catch {
-//            logger.error("Failed to delete photos: \(error)")
-//            messages.append(ChatMessage(
-//                role: "assistant",
-//                content: "Failed to delete photos: \(error.localizedDescription)"
-//            ))
-//        }
-//    }
-//    
-//    func createAlbum(name: String, photoIds: [String]) async {
-//        do {
-//            let count = try await services.photoSearchService.createAlbum(name: name, photoIds: photoIds)
-//            messages.append(ChatMessage(
-//                role: "assistant",
-//                content: "Successfully created album '\(name)' with \(count) photos."
-//            ))
-//        } catch {
-//            logger.error("Failed to create album: \(error)")
-//            messages.append(ChatMessage(
-//                role: "assistant",
-//                content: "Failed to create album: \(error.localizedDescription)"
-//            ))
-//        }
-//    }
-//    
-//    // MARK: - Private Helpers
-//    
-//    private func handleTextDelta(_ delta: String) async {
-//        guard let index = streamingMessageIndex else { return }
-//        let currentContent = messages[index].content + delta
-//        messages[index] = ChatMessage(role: "assistant", content: currentContent)
-//    }
-//    
-//    private func handleStreamComplete() async {
-//        // Cleanup if needed
-//    }
-//    
-//    private func handleStreamError(_ error: Error) async {
-//        if let index = streamingMessageIndex {
-//            messages[index] = ChatMessage(
-//                role: "assistant",
-//                content: "Error: \(error.localizedDescription)"
-//            )
-//        }
-//    }
-//    
-//    private func updateWithSearchResults(_ matches: [PhotoMetadata]) async {
-//        let ids = matches.compactMap { $0.id }
-//
-//        messages.append(ChatMessage(
-//            role: "assistant",
-//            content: "Found \(matches.count) similar photos.",
-//            imageIdentifiers: ids
-//        ))
-//    }
-//
-//    
-//    private func updateMessagesAfterDeletion(_ deletedIds: [String]) async {
-//        messages = messages.map { message in
-//            guard let imageIds = message.imageIdentifiers else { return message }
-//            let filteredIds = imageIds.filter { !deletedIds.contains($0) }
-//            
-//            if imageIds.count != filteredIds.count {
-//                return ChatMessage(
-//                    role: message.role,
-//                    content: message.content.isEmpty ? "Photos deleted successfully" : message.content,
-//                    imageIdentifiers: nil
-//                )
-//            }
-//            
-//            return ChatMessage(
-//                role: message.role,
-//                content: message.content,
-//                imageIdentifiers: filteredIds.isEmpty ? nil : filteredIds
-//            )
-//        }
-//    }
-//}
-//
-//// MARK: - ToolHandlerDelegate
-//
-//extension ChatViewModel: ToolHandlerDelegate {
-//    func appendMessage(_ message: ChatMessage) {
-//        messages.append(message)
-//    }
-//    
-//    func updateStreamingMessage(_ message: ChatMessage) {
-//        if let index = streamingMessageIndex {
-//            messages[index] = message
-//        }
-//    }
-//}
-//
+// ChatViewModel.swift
+
+import Foundation
+import Photos
+import SwiftUI
+import Combine
+
+@MainActor
+class ChatViewModel: ObservableObject {
+
+    @Published var messages: [ChatMessage] = [
+        ChatMessage(role: "assistant", content: "Hello! How can I help you with your photos?")
+    ]
+
+    @Published var attachedImage: UIImage?
+    @Published var inputText: String = ""
+    
+    // Embedding progress - observed from EmbeddingProgressManager
+    @Published private(set) var embeddingProgress: Double = 1.0
+    @Published private(set) var isIndexing: Bool = false
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    // Track the last sent image base64 for tool use
+    private var lastSentImageBase64: String?
+    
+    init() {
+        // Observe embedding progress via processedCount changes
+        EmbeddingProgressManager.shared.$processedCount
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.embeddingProgress = EmbeddingProgressManager.shared.progress
+            }
+            .store(in: &cancellables)
+        
+        EmbeddingProgressManager.shared.$isProcessing
+            .receive(on: DispatchQueue.main)
+            .assign(to: &$isIndexing)
+    }
+    
+    var indexingStatusMessage: String {
+        EmbeddingProgressManager.shared.statusMessage
+    }
+
+    func send(text: String) {
+        let userText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !userText.isEmpty || attachedImage != nil else { return }
+        
+        var base64Image: String? = nil
+        
+        // If user attached an image → convert to base64
+        if let img = attachedImage {
+            base64Image = img.jpegData(compressionQuality: 0.7)?.base64EncodedString()
+            lastSentImageBase64 = base64Image
+            
+            // Add message with image preview
+            messages.append(ChatMessage(
+                role: "user",
+                content: userText.isEmpty ? "Find photos of this person" : userText,
+                imageBase64: base64Image
+            ))
+            attachedImage = nil
+        } else {
+            messages.append(ChatMessage(role: "user", content: userText))
+        }
+
+        inputText = ""
+        stream(withImageBase64: base64Image)
+    }
+
+
+    private func stream(withImageBase64 imageBase64: String? = nil) {
+        // Build outgoing messages with image support
+        let outgoing = messages.map { msg in
+            ChatService.OutgoingMessage(
+                role: msg.role,
+                content: msg.content,
+                imageBase64: msg.imageBase64
+            )
+        }
+        
+        ChatService.shared.stream(
+            messages: outgoing,
+            onText: { [weak self] delta in
+                self?.appendStreamingText(delta)
+            },
+            onToolCall: { [weak self] tool in
+                Task { await self?.handleTool(tool) }
+            },
+            onComplete: { }
+        )
+    }
+
+    private func appendStreamingText(_ delta: String) {
+        if let last = messages.last, last.role == "assistant" {
+            messages[messages.count - 1].content += delta
+        } else {
+            messages.append(ChatMessage(role:"assistant", content: delta))
+        }
+    }
+
+    private func appendAssistant(_ text: String) {
+        messages.append(ChatMessage(role:"assistant", content:text))
+    }
+
+    private func appendAssistantWithPhotos(_ text: String, ids: [String]) {
+        messages.append(ChatMessage(role:"assistant", content:text, imageIdentifiers: ids))
+    }
+
+    private func handleTool(_ tool: ToolCall) async {
+        print("🔧 Handling tool: \(tool.name)")
+        
+        // If the tool needs an image but doesn't have one, inject the last sent image
+        var modifiedTool = tool
+        if tool.name == "find_person_matches" {
+            if let base64 = lastSentImageBase64 {
+                var newInput = tool.input
+                newInput["image_base64"] = base64
+                modifiedTool = ToolCall(type: tool.type, name: tool.name, input: newInput)
+                print("🖼️ Injected image into find_person_matches tool")
+            } else {
+                print("⚠️ No image available for find_person_matches")
+                appendAssistant("Please upload a photo first so I can search for similar faces.")
+                return
+            }
+        }
+        
+        let (text, ids) = await ToolExecutor.shared.execute(tool: modifiedTool)
+        print("✅ Tool result: \(text), found \(ids.count) photos")
+        
+        // Build response with progress info if still indexing
+        var responseText = text
+        if isIndexing {
+            let percent = Int(embeddingProgress * 100)
+            responseText += "\n\n⏳ *Note: Photo indexing is \(percent)% complete. More results may appear as indexing finishes.*"
+        }
+
+        appendAssistantWithPhotos(responseText, ids: ids)
+    }
+    
+    // MARK: - Computed Properties
+    
+    var canSend: Bool {
+        !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || attachedImage != nil
+    }
+    
+    var streamingIndex: Int {
+        messages.count
+    }
+    
+    // Convenience send without parameter
+    func send() {
+        send(text: inputText)
+    }
+}

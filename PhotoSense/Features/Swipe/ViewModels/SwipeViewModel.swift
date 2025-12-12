@@ -247,13 +247,15 @@ final class SwipeViewModel: ObservableObject {
     private func archivePhoto(_ id: String) {
         guard !archivedPhotos.contains(where: { $0.id == id }) else { return }
         archivedPhotos.append(ArchivedPhoto(id: id, sizeBytes: nil))
-        Task.detached { [weak self] in
+        Task { [weak self] in
             guard let bytes = await Self.fetchSizeBytes(for: id) else { return }
-            await MainActor.run {
-                guard let idx = self?.archivedPhotos.firstIndex(where: { $0.id == id }) else { return }
-                self?.archivedPhotos[idx].sizeBytes = bytes
-            }
+            self?.updateArchivedPhotoSize(id: id, bytes: bytes)
         }
+    }
+    
+    private func updateArchivedPhotoSize(id: String, bytes: Int64) {
+        guard let idx = archivedPhotos.firstIndex(where: { $0.id == id }) else { return }
+        archivedPhotos[idx].sizeBytes = bytes
     }
 
     private static func fetchSizeBytes(for id: String) async -> Int64? {
