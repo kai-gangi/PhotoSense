@@ -34,7 +34,6 @@ actor SceneEmbeddingService {
     }
 }
 
-// MARK: - UIImage helpers for resizing and RGB normalization
 private extension UIImage {
     func resized(to size: CGSize) -> UIImage? {
         UIGraphicsBeginImageContextWithOptions(size, false, 1.0)

@@ -34,7 +34,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				CoreData/PhotoMetadata.xcdatamodeld,
-				Features/Chat/Components/Untitled.swift,
 				Info.plist,
 			);
 			target = 3F24FD942E75F6B6004513C9 /* PhotoSense */;

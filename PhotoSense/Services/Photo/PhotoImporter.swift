@@ -29,9 +29,6 @@ final class PhotoImporter: NSObject, PHPhotoLibraryChangeObserver {
 
     deinit { PHPhotoLibrary.shared().unregisterChangeObserver(self) }
 
-    // ---------------------------------------------------------
-    // MARK: INITIAL IMPORT (NO BLUR DETECTION ANYMORE)
-    // ---------------------------------------------------------
     func initialImportIfNeeded() async {
         guard let fetch = cachedFetch else { return }
 
@@ -79,9 +76,6 @@ final class PhotoImporter: NSObject, PHPhotoLibraryChangeObserver {
         UserDefaults.standard.set(Date(), forKey: "lastImport")
     }
 
-    // ---------------------------------------------------------
-    // MARK: LIBRARY CHANGES
-    // ---------------------------------------------------------
     func photoLibraryDidChange(_ change: PHChange) {
         guard let fetch = cachedFetch,
               let details = change.changeDetails(for: fetch) else { return }
@@ -132,9 +126,6 @@ final class PhotoImporter: NSObject, PHPhotoLibraryChangeObserver {
         }
     }
 
-    // ---------------------------------------------------------
-    // MARK: HELPERS
-    // ---------------------------------------------------------
     private func fetchExistingIDs(in ctx: NSManagedObjectContext) -> Set<String> {
         let req = NSFetchRequest<NSDictionary>(entityName: "PhotoMetadata")
         req.propertiesToFetch = ["id"]

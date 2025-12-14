@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 /// Main entry point for the PhotoSense app.

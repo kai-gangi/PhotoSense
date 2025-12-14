@@ -6,25 +6,18 @@ import CoreData
 @MainActor
 final class CleanViewModel: ObservableObject {
 
-    // MARK: - Published UI State
     @Published private(set) var stats: CleanStats = .empty
     @Published private(set) var isInitialLoading = true
 
-    // MARK: - Private
     private var cancellables: Set<AnyCancellable> = []
     private let statsService: CleanStatsServiceProtocol = CleanStatsService.shared
 
-    /// The last stable snapshot used for UI display
     private var frozenSnapshot: CleanStats = .empty
     private var hasFrozen = false
-
-    // MARK: - Init
 
     init() {
         observePipelineTicks()
     }
-
-    // MARK: - Load
 
     func loadIfNeeded() {
         guard isInitialLoading else { return }
@@ -34,8 +27,6 @@ final class CleanViewModel: ObservableObject {
             isInitialLoading = false
         }
     }
-
-    // MARK: - Stats Accessors
 
     func count(for cat: CleanCategory) -> Int {
         frozenSnapshot.counts[cat] ?? 0
@@ -61,8 +52,6 @@ final class CleanViewModel: ObservableObject {
         return ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
     }
 
-    // MARK: - Snapshot Logic
-
     private func freezeSnapshotIfNeeded() {
         if !hasFrozen {
             frozenSnapshot = stats
@@ -73,8 +62,6 @@ final class CleanViewModel: ObservableObject {
     private func thawSnapshot() {
         frozenSnapshot = stats
     }
-
-    // MARK: - Live Updates
 
     func refreshStats(forceSnapshot: Bool = false) async {
         let newStats = await statsService.fetchStats()
@@ -87,8 +74,6 @@ final class CleanViewModel: ObservableObject {
             freezeSnapshotIfNeeded()
         }
     }
-
-    // MARK: - Pipeline Tick Listener
 
     private func observePipelineTicks() {
         WorkNotificationCenter.shared.$tick

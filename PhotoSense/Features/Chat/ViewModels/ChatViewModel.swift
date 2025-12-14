@@ -1,5 +1,3 @@
-// ChatViewModel.swift
-
 import Foundation
 import Photos
 import SwiftUI

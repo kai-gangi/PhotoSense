@@ -1,3 +1,7 @@
+import Photos
+import Foundation
+import UIKit
+
 /// Computes face and scene embeddings for a photo asset.
 struct EmbeddingResult {
 	let faceEmbedding: [Float]?
@@ -34,20 +38,16 @@ final class PhotoEmbeddingService: PhotoEmbeddingServiceProtocol, @unchecked Sen
 		PHImageManager.default().requestImage(
 			for: asset,
 			targetSize: targetSize,
-//            contentMode: .aspectFill,
-//            options: options
-//        ) { image, _ in
-//            resultImage = image
-//        }
-//
-//        return resultImage
-//    }
-//
-//    // MARK: - Duplicate hash (simple placeholder)
-//
-//    private func perceptualHash(from image: UIImage) -> String {
-//        // Placeholder: convert to small grayscale & hash bits as hex string.
-//        // Replace with a real pHash/aHash implementation later.
-//        return UUID().uuidString
-//    }
-//}
+           contentMode: .aspectFill,
+           options: options
+       ) { image, _ in
+           resultImage = image
+       }
+
+       return resultImage
+   }
+
+   private func perceptualHash(from image: UIImage) -> String {
+       return UUID().uuidString
+   }
+}

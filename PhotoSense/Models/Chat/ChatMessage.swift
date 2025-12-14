@@ -1,5 +1,3 @@
-// ChatMessage.swift
-
 import Foundation
 
 struct ChatMessage: Identifiable {

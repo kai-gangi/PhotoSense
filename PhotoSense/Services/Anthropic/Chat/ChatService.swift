@@ -1,5 +1,3 @@
-// ChatService.swift
-
 import Foundation
 
 final class ChatService: NSObject, URLSessionDataDelegate {
@@ -7,9 +5,8 @@ final class ChatService: NSObject, URLSessionDataDelegate {
     static let shared = ChatService()
     private override init() {}
 
-    private let apiKey = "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"
+    private let apiKey = "<CLAUDE_API_KEY>"
     private let model = "claude-sonnet-4-20250514"
-
     private var onText: ((String) -> Void)?
     private var onToolCall: ((ToolCall) -> Void)?
     private var onComplete: (() -> Void)?

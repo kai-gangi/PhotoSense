@@ -49,21 +49,9 @@ enum HapticManager {
         generator.selectionChanged()
     }
 }
-
 enum HapticStyle {
-extension View {
-    /// Adds haptic feedback on tap.
-    func hapticOnTap(_ style: HapticStyle = .medium) -> some View {
-        self.simultaneousGesture(
-            TapGesture().onEnded { _ in
-                style.trigger()
-            }
-        )
-    }
-}
 
-/// Supported haptic feedback styles.
-enum HapticStyle {
+    /// Supported haptic feedback styles.
     case light, medium, heavy, soft, rigid, success, warning, error, selection
     /// Triggers the corresponding haptic feedback.
     func trigger() {
@@ -78,5 +66,16 @@ enum HapticStyle {
         case .error: HapticManager.error()
         case .selection: HapticManager.selection()
         }
+    }
+}
+
+extension View {
+    /// Adds haptic feedback on tap.
+    func hapticOnTap(_ style: HapticStyle = .medium) -> some View {
+        self.simultaneousGesture(
+            TapGesture().onEnded { _ in
+                style.trigger()
+            }
+        )
     }
 }

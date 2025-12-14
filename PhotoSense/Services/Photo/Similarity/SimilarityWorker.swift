@@ -35,9 +35,7 @@ enum SimilarityWorker {
             photo.lastModified = Date()
             try? context.save()
         }
-    }
-}
-        // 6. Notify UI that work happened
+
         await MainActor.run {
             WorkNotificationCenter.shared.notify()
         }

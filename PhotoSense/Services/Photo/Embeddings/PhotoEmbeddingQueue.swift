@@ -1,10 +1,3 @@
-//
-//  PhotoEmbeddingQueue.swift
-//  PhotoSense
-//
-//  Created by Kai Gangi on 12/11/25.
-//
-
 import Foundation
 
 /// Queue for managing photo embedding jobs.

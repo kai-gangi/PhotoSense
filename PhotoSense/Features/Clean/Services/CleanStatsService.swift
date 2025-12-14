@@ -2,8 +2,6 @@ import Foundation
 import CoreData
 import Photos
 
-// MARK: - CleanStats Model
-
 struct CleanStats {
     var counts: [CleanCategory: Int]
     var sizeBytes: [CleanCategory: Int64]
@@ -20,22 +18,18 @@ extension CleanStats {
     }
 }
 
-// MARK: - Service Protocol
 
 protocol CleanStatsServiceProtocol {
     func fetchStats() async -> CleanStats
 }
 
-// MARK: - CleanStatsService
 
 final class CleanStatsService: CleanStatsServiceProtocol {
     
     static let shared = CleanStatsService()
     private let container = PersistenceController.shared.container
     private init() {}
-    
-    // MARK: - Public API
-    
+        
     func fetchStats() async -> CleanStats {
         let context = container.newBackgroundContext()
         context.undoManager = nil
@@ -43,36 +37,24 @@ final class CleanStatsService: CleanStatsServiceProtocol {
         return await context.perform { [self] in
             var stats = CleanStats.empty
             
-            // -------------------------------
-            // Screenshots
-            // -------------------------------
             let screenshots = fetchPhotos(
                 where: NSPredicate(format: "fileType == %@", "screenshot"),
                 in: context
             )
             stats.counts[.screenshots] = screenshots.count
             stats.sizeBytes[.screenshots] = totalSize(for: screenshots)
-            
-            // -------------------------------
-            // Blurry photos
-            // -------------------------------
+       
             let blurry = fetchPhotos(
                 where: NSPredicate(format: "isBlurry == YES"),
                 in: context
             )
             stats.counts[.blurry] = blurry.count
             stats.sizeBytes[.blurry] = totalSize(for: blurry)
-            
-            // -------------------------------
-            // Duplicates (exact hash match)
-            // -------------------------------
+               
             let duplicates = computeDuplicateStats(context: context)
             stats.counts[.duplicates] = duplicates.count
             stats.sizeBytes[.duplicates] = duplicates.bytes
             
-            // -------------------------------
-            // Similar photos (dHash groups)
-            // -------------------------------
             let similar = computeSimilarStats(context: context)
             stats.counts[.similar] = similar.count
             stats.sizeBytes[.similar] = similar.bytes
@@ -80,9 +62,7 @@ final class CleanStatsService: CleanStatsServiceProtocol {
             return stats
         }
     }
-    
-    // MARK: - Fetch helper
-    
+        
     private func fetchPhotos(
         where predicate: NSPredicate,
         in context: NSManagedObjectContext
@@ -91,9 +71,7 @@ final class CleanStatsService: CleanStatsServiceProtocol {
         req.predicate = predicate
         return (try? context.fetch(req)) ?? []
     }
-    
-    // MARK: - Photo size (approx)
-    
+        
     private func estimatedBytes(for p: PhotoMetadata) -> Int64 {
         // Simple fallback model until you store real file sizes
         let pixels = Int64(p.width) * Int64(p.height)
@@ -103,10 +81,6 @@ final class CleanStatsService: CleanStatsServiceProtocol {
     private func totalSize(for list: [PhotoMetadata]) -> Int64 {
         list.reduce(0) { $0 + estimatedBytes(for: $1) }
     }
-    
-    // ============================================================
-    // MARK: - DUPLICATE STATS (exact hash)
-    // ============================================================
     
     private func computeDuplicateStats(context: NSManagedObjectContext) -> (count: Int, bytes: Int64) {
         let req: NSFetchRequest<PhotoMetadata> = PhotoMetadata.fetchRequest()
@@ -127,11 +101,7 @@ final class CleanStatsService: CleanStatsServiceProtocol {
 
         return (dupCount, totalBytes)
     }
-    
-    // ============================================================
-    // MARK: - SIMILAR STATS (time-based clustering)
-    // ============================================================
-    
+
     private func computeSimilarStats(context: NSManagedObjectContext) -> (count: Int, bytes: Int64) {
         let req: NSFetchRequest<PhotoMetadata> = PhotoMetadata.fetchRequest()
         req.predicate = NSPredicate(format: "date != nil")
@@ -155,7 +125,6 @@ final class CleanStatsService: CleanStatsServiceProtocol {
             if let last = lastDate {
                 let gap = photoDate.timeIntervalSince(last)
                 if gap <= maxTimeGap {
-                    // Same group
                     currentGroup.append(photo)
                 } else {
                     // New group - process previous

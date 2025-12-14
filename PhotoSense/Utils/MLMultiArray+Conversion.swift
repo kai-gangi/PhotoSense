@@ -1,10 +1,3 @@
-//
-//  Utils.swift
-//  PhotoSense
-//
-//  Created by Kai Gangi on 12/9/25.
-//
-
 import Photos
 import UIKit
 import CoreML

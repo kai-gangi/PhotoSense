@@ -221,6 +221,8 @@ private struct StatCard: View {
                 Text(value)
                     .font(.headline.monospacedDigit())
                     .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 
                 Text(label)
                     .font(.caption)

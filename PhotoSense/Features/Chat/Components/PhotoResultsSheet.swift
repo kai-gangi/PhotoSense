@@ -70,7 +70,7 @@ struct PhotoResultsSheet: View {
                 }
             }
             .animation(.spring(response: 0.3, dampingFraction: 0.8), value: statusMessage != nil)
-            .navigationTitle("\(photoIds.count) Photos")
+            .navigationTitle("\(validPhotoIds.count) Photos")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -113,24 +113,22 @@ struct PhotoResultsSheet: View {
     
     private var selectionHeader: some View {
         HStack {
-            Text("\(selectedIds.count) selected")
+            Text("\(selectedIds.count) of \(validPhotoIds.count) selected")
                 .font(.subheadline.weight(.medium))
                 .foregroundColor(.white.opacity(0.7))
                 .contentTransition(.numericText())
-            
             Spacer()
-            
             Button {
                 HapticManager.lightTap()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                    if selectedIds.count == photoIds.count {
+                    if selectedIds.count == validPhotoIds.count {
                         selectedIds.removeAll()
                     } else {
-                        selectedIds = Set(photoIds)
+                        selectedIds = Set(validPhotoIds)
                     }
                 }
             } label: {
-                Text(selectedIds.count == photoIds.count ? "Deselect All" : "Select All")
+                Text(selectedIds.count == validPhotoIds.count ? "Deselect All" : "Select All")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.cyan)
             }

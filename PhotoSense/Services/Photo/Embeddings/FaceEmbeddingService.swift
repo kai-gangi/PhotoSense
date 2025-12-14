@@ -57,7 +57,6 @@ final class FaceEmbeddingService {
         }
         print("✅ Aligned face: \(aligned.width)x\(aligned.height)")
         return await runEmbeddingModel(on: aligned)
-        // MARK: - Face Alignment
 
         /// Aligns the face so the eyes are horizontal, then crops tightly around the face.
         func alignFace(from cg: CGImage, observation: VNFaceObservation) -> CGImage? {
@@ -124,8 +123,6 @@ final class FaceEmbeddingService {
         }
     }
 
-    // MARK: - Crop + Align Face
-
     private func cropFace(from cg: CGImage, observation: VNFaceObservation) -> CGImage? {
         let boundingBox = observation.boundingBox
 
@@ -151,8 +148,6 @@ final class FaceEmbeddingService {
         return cg.cropping(to: rect)
     }
 
-    // MARK: - Run CoreML
-
     private func runEmbeddingModel(on face: CGImage) async -> [Float]? {
         let request = VNCoreMLRequest(model: model)
         request.imageCropAndScaleOption = .scaleFill
@@ -176,8 +171,6 @@ final class FaceEmbeddingService {
         print("✅ Generated embedding with \(embedding.count) dimensions")
         return embedding
     }
-
-    // MARK: - Normalize & Convert
 
     private func convertAndNormalize(_ arr: MLMultiArray) -> [Float] {
         let ptr = UnsafeMutablePointer<Float>(OpaquePointer(arr.dataPointer))

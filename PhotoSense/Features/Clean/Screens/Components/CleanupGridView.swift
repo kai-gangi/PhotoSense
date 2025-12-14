@@ -115,18 +115,10 @@ struct CleanupGridView: View {
             VStack(spacing: 12) {
                 // Stats row
                 HStack {
-                    Label(
-                        selectedStorageSize,
-                        systemImage: "arrow.down.circle.fill"
-                    )
-                    .font(.subheadline.weight(.medium))
-                    .foregroundColor(.cyan)
-                    
+                    Text("\(selected.count) photos selected")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundColor(.cyan)
                     Spacer()
-                    
-                    Text("\(selected.count) selected")
-                        .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.6))
                 }
                 
                 // Delete button
